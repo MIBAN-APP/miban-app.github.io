@@ -1,0 +1,174 @@
+/* 어두운 배경, AI·코딩 느낌. 테두리만 쓰고 그림자는 쓰지 않는다. 귀여운 컨셉 없음. */
+:root {
+  --bg: #0b0f17;
+  --line: #263246;
+  --text: #e6edf7;
+  --dim: #8b98ad;
+  --cyan: #5ee7ff;
+  --violet: #a78bfa;
+  --mono: "Cascadia Code", Consolas, "Malgun Gothic", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; color: var(--text); line-height: 1.7; word-break: keep-all;
+  font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  background-color: var(--bg);
+}
+img { max-width: 100%; }
+a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+.top {
+  position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px 16px; padding: 12px max(18px, calc((100% - 1040px) / 2)); background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.top a { color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 1.45rem var(--mono); letter-spacing: .12em; }
+.top .brand { color: var(--cyan); }
+.brand svg { width: 38px; height: 38px; padding: 7px; border: 1px solid var(--cyan); border-radius: 8px; }
+.brand:hover { color: var(--violet); }
+.brand:hover svg { border-color: var(--violet); }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav a { padding: 2px 12px; border: 1px solid transparent; border-radius: 6px; color: var(--dim); }
+.top nav a:hover { color: var(--cyan); border-color: var(--line); }
+.top nav a[aria-current="page"] { color: var(--cyan); border-color: var(--cyan); }
+main { min-height: 70vh; }
+
+main { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
+.band { padding: 64px 0; border-bottom: 1px solid var(--line); }
+.band:last-child { border-bottom: 0; }
+h1, h2, h3 { font-family: var(--mono); }
+h2, .band > h1 { margin: 0 0 24px; font-size: 1.5rem; }
+.label { font-family: var(--mono); color: var(--cyan); }
+
+.hero h1 { margin: 8px 0; font-size: clamp(2.1rem, 6vw, 3.8rem); line-height: 1.2; white-space: nowrap; }
+.cursor { color: var(--cyan); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
+.app, .notice { border: 1px solid var(--line); border-radius: 10px; }
+
+.app { padding: 24px; margin-bottom: 24px; background: var(--bg); }
+.app-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; }
+.icon { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; }
+.icon.fallback { display: grid; place-items: center; border: 1px solid var(--cyan); color: var(--cyan); font: 700 1.6rem var(--mono); }
+.app h1, .app h3 { margin: 0; font-size: 1.4rem; }
+.card h3 { white-space: nowrap; }
+.app-link { color: inherit; text-decoration: none; }
+.app-link:hover { border-color: var(--cyan); }
+.more { color: var(--cyan); font-family: var(--mono); }
+.back { color: var(--cyan); }
+.tagline { margin: 0; }
+.meta { margin: 0; font: .82rem var(--mono); color: var(--dim); }
+.app-action { text-align: center; }
+.note { margin: 8px 0 0; font-size: .82rem; color: var(--violet); }
+.desc { max-width: 64ch; margin: 20px 0; color: var(--dim); }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: start; }
+.shots img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; }
+
+.btn {
+  display: inline-block; padding: 10px 24px; border: 1px solid var(--cyan); border-radius: 8px;
+  background: transparent; color: var(--cyan); font-family: var(--mono); font-weight: 700; text-decoration: none;
+}
+.btn:hover { border-color: var(--violet); color: var(--violet); }
+.btn.disabled { border-color: var(--line); color: var(--dim); pointer-events: none; }
+
+.small { font-size: .88rem; color: var(--dim); }
+.notice { padding: 16px; text-align: center; }
+footer { padding: 24px; text-align: center; color: var(--dim); font: .82rem var(--mono); }
+
+@media (max-width: 720px) {
+  .band { padding: 44px 0; }
+  .app-head { grid-template-columns: auto 1fr; }
+  .app-action, .more { grid-column: 1 / -1; }
+}
+
+/* 배경 선 그림. 가운데 큰 초승달 드림캐처가 메인이고 둘레에 구름·벚꽃·별자리. 만다라는 쓰지 않는다. */
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-repeat: no-repeat; }
+body::after {
+  opacity: .32;
+  background-image: url(assets/deco-cloud.svg), url(assets/deco-sakura.svg), url(assets/deco-sakura.svg), url(assets/deco-cloud-one.svg);
+  background-position: left 12px bottom 24px, left 3% top 90px, right 8% bottom 22%, right 16px bottom 20px;
+  background-size: 320px, 56px, 64px, 130px;
+}
+@media (max-width: 720px) {
+  body::after { opacity: .22; background-size: 190px, 36px, 44px, 84px; }
+}
+
+/* 3D 드림캐처 */
+.dream { --h: calc(var(--gr, 30vmin) * 1.55); /* 네 모서리까지 지구본 원 안 */ position: fixed; z-index: -1; pointer-events: none; height: var(--h); aspect-ratio: 357 / 484;
+  left: var(--gx, 50%); top: var(--gy, 55%); transform: translate(-50%, -50%); perspective: 900px; }
+.dream > div { position: absolute; inset: 0; transform-style: preserve-3d; }
+.dream img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .65; }
+.dream .ring { transform: translateZ(-30px); }
+.dream .light { transform: translateZ(-29px); opacity: 1; }
+.dream .deco { transform: translateZ(35px); }
+.dream .cloud { animation: cloud-float 9s ease-in-out infinite alternate; }
+@keyframes cloud-float { from { transform: translate3d(-5px, 1px, 70px); } to { transform: translate3d(5px, -2px, 70px); } }
+body::after { animation: drift 8s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(10px, -8px); } }
+@media (max-width: 720px) { .dream img { opacity: .4; } .dream .light { opacity: .8; } .brand { font-size: 1rem; letter-spacing: .04em; gap: 7px; } .brand svg { width: 30px; height: 30px; padding: 5px; } nav { gap: 0; } nav a { padding: 2px 6px; font-size: .9rem; } }
+@media (prefers-reduced-motion: reduce) { .dream *, body::after { animation: none !important; } .dream .light { display: none; } }
+.hero .btn { margin-top: 36px; }
+/* 앱 목록 카드 */
+#apps, .cards { display: grid; grid-template-columns: repeat(auto-fill, min(250px, 100%)); justify-content: start; gap: 18px; }
+.card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; margin: 0; text-align: center; aspect-ratio: 5 / 7; }
+.card .icon { width: 88px; height: 88px; }
+@media (max-width: 720px) { #apps, .cards { justify-content: center; } }.faq p { margin: 8px 0 0; color: var(--dim); }
+/* 바닥글(© MIBAN)은 내용이 짧아도 화면 맨 아래에 */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; width: 100%; min-height: 0; }
+footer { padding: 14px; }
+/* 문제 해결 목록 */
+#help { max-width: 720px; }
+.faq { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.faq details + details { border-top: 1px solid var(--line); }
+.faq summary { padding: 14px 18px; cursor: pointer; }
+.faq summary:hover, .faq details[open] summary { color: var(--cyan); }
+.faq p { margin: 0; padding: 0 18px 16px; color: var(--dim); }
+.faq b { color: var(--text); }
+.faq a { color: var(--cyan); }
+/* 홈이 아닌 페이지는 배경 그림을 연하게 해 글이 잘 보이게 */
+body:not(:has(.hero)) > canvas { opacity: .35; }
+body:not(:has(.hero)) .dream { opacity: .3; }
+body:not(:has(.hero))::after { opacity: .12; }
+.video { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 24px; border: 1px solid var(--line); border-radius: 10px; }
+.video { margin: 0 auto; }
+.video-box { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); text-align: center; }
+.video-box h2 { margin: 0 0 18px; font-size: 1.1rem; color: var(--cyan); }
+
+/* 드림캐처 조각마다 따로 움직인다. transform-origin은 각 조각이 매달린 자리(꽃은 꽃의 가운데). */
+.dream [class^="feather"] { animation: swing var(--t) ease-in-out var(--d) infinite alternate; }
+.dream .feather1 { transform-origin: 62.5% 45.5%; --a: 1.8deg; --t: 4.2s; --d: 0s; --z: 20px; }
+.dream .feather2 { transform-origin: 77% 37%; --a: 1.3deg; --t: 5.6s; --d: -2.1s; --z: 10px; }
+.dream .feather3 { transform-origin: 79.6% 25.6%; --a: 1deg; --t: 6.8s; --d: -4s; --z: 0px; }
+@keyframes swing { from { transform: translateZ(var(--z)) rotate(calc(var(--a) * -1)); } to { transform: translateZ(var(--z)) rotate(var(--a)); } }
+.dream [class^="flower"] { animation: bloom var(--t) ease-in-out var(--d) infinite alternate; }
+.dream .flower1 { transform-origin: 74.8% 40.9%; --a: 7deg; --t: 8s; --d: 0s; }
+.dream .flower2 { transform-origin: 8.7% 35.1%; --a: -10deg; --t: 6.2s; --d: -3s; }
+.dream .flower3 { transform-origin: 56.9% 43.8%; --a: 14deg; --t: 4.8s; --d: -1.5s; }
+@keyframes bloom { from { transform: translateZ(40px) rotate(calc(var(--a) * -1)) scale(.97); } to { transform: translateZ(40px) rotate(var(--a)) scale(1.03); } }
+.dream .tail { transform-origin: 73.4% 40.9%; animation: tail-wave 5s ease-in-out infinite alternate; }
+@keyframes tail-wave { from { transform: translateZ(25px) rotate(-2deg) skewX(-2.5deg); } 50% { transform: translateZ(25px) rotate(.4deg) skewX(1deg); } to { transform: translateZ(25px) rotate(2.4deg) skewX(2.5deg); } }
+.dream .deco { transform-origin: 30% 35%; animation: sash-wave 6.4s ease-in-out infinite alternate; }
+@keyframes sash-wave { from { transform: translateZ(35px) skewY(-.7deg) scaleY(.985); } to { transform: translateZ(35px) skewY(.7deg) scaleY(1.015); } }
+.faq ol { margin: 0; padding: 0 18px 16px 38px; color: var(--dim); }
+.faq li + li { margin-top: 6px; }
+.faq p + ol { padding-top: 0; }
+#help h2 { margin: 28px 0 12px; font-size: 1.05rem; color: var(--cyan); }
+
+/* 새 페이지의 내용이 살짝 떠오르며 차례로 나타난다. "움직임 줄이기"를 켠 기기에서는 쓰지 않는다. */
+@media (prefers-reduced-motion: no-preference) {
+  .band > h1, .app-head, .desc, .card, .shots img, .video-box, .faq, #contact > * { animation: page-in .4s ease backwards; }
+  .card:nth-child(2), .shots img:nth-child(2) { animation-delay: .08s; }
+  .card:nth-child(n+3), .shots img:nth-child(3) { animation-delay: .16s; }
+  .shots img:nth-child(n+4) { animation-delay: .24s; }
+  .video-box { animation-delay: .3s; }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* 문제 해결: 카드를 누른 앱의 답만 보여 준다 */
+.guide:not(:target) { display: none; }
+.guide { scroll-margin-top: 80px; }
+.cards:has(~ #view:target) [href="#view"], .cards:has(~ #blockmate:target) [href="#blockmate"] { border-color: var(--cyan); }

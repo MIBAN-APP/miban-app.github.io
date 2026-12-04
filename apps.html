@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>앱 - MIBAN APP</title>
+  <meta name="description" content="미반(MIBAN) 앱을 소개하고 내려받는 곳입니다.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10"/></svg><span>MIBAN APP</span></a>
+    <nav aria-label="바로가기">
+      <a href="apps.html" aria-current="page">앱</a>
+      <a href="install.html">문제 해결</a>
+      <a href="contact.html">문의</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="apps-section" class="band" aria-labelledby="apps-title">
+      <h1 id="apps-title"><span class="label">01 /</span> 앱</h1>
+      <div id="apps" aria-live="polite">앱 목록을 불러오는 중…</div>
+      <noscript><p class="notice">앱 목록을 보려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
+    </section>
+  </main>
+
+  <footer>© MIBAN</footer>
+  <script src="app.js"></script>
+  <script src="globe.js"></script>
+</body>
+</html>
