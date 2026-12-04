@@ -5,7 +5,7 @@
     "tagline": "바탕화면 위에 얹어 쓰는 가벼운 달력 앱",
     "description": "달력, 메모, 오늘 할 일, 폴더 카드를 바탕화면에 올려 두고 씁니다. 날짜가 아직 없는 일은 메모에 적어 두었다가 달력으로 끌어다 놓으면 그날 일정이 됩니다. 무료이고, 인터넷 없이 동작합니다.",
     "icon": "assets/miban-icon.png",
-    "download": "https://github.com/MIBAN-APP/miban-app.github.io/releases/download/view-v0.1.0/MIBAN-VIEW-Setup-0.1.0-win-x64.exe",
+    "download": "https://github.com/MIBAN-APP/miban-app.github.io/releases/download/view-v0.1.0-2/MIBAN-VIEW-Setup-0.1.0-win-x64.exe",
     "version": "0.1.0 베타",
     "platform": "Windows 11 권장 (Windows 10은 아직 확인되지 않았어요)",
     "note": "설치 암호는 디스코드에서 알려 드려요",
