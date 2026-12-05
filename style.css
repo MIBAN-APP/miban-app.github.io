@@ -100,7 +100,7 @@ footer { padding: 24px; text-align: center; color: var(--dim); font: .82rem var(
 .dream .cloud { animation: cloud-float 9s ease-in-out infinite alternate; }
 @keyframes cloud-float { from { transform: translate3d(-5px, 1px, 70px); } to { transform: translate3d(5px, -2px, 70px); } }
 .dream .cloud2 { animation: cloud-float 7s ease-in-out -3s infinite alternate-reverse; }
-@media (max-width: 720px) { .dream img { opacity: .4; } .dream .light { opacity: .8; } .brand { font-size: 1rem; letter-spacing: .04em; gap: 7px; } .brand svg { width: 30px; height: 30px; padding: 5px; } nav { gap: 0; } nav a { padding: 2px 6px; font-size: .9rem; } }
+@media (max-width: 720px) { .dream { --h: calc(var(--gr, 40vmin) * 1.85); } .dream img { opacity: .6; } .dream .light { opacity: .8; } .brand { font-size: 1rem; letter-spacing: .04em; gap: 7px; } .brand svg { width: 30px; height: 30px; padding: 5px; } nav { gap: 0; } nav a { padding: 2px 6px; font-size: .9rem; } }
 @media (prefers-reduced-motion: reduce) { .dream * { animation: none !important; } .dream .light { display: none; } }
 .hero .btn { margin-top: 36px; }
 /* 앱 목록 카드 */

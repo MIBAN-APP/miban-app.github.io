@@ -64,7 +64,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   const g = canvas.getContext("2d");
   const rad = Math.PI / 180, TILT = 23.4 * rad;
   const stars = SKY.map(([s, lines]) => [s.map(([ra, dec]) => [ra * 15 * rad, dec * rad]), lines]);
-  let w, h, r, cy;
+  let w, h, r, cy, dot = 1; // dot: 좁은 화면에서는 별을 작게 해 드림캐처가 묻히지 않게
 
   // 흩날리는 벚꽃잎: 자리·속도는 번호로 정해 매번 같은 흐름
   const frac = (v) => v - Math.floor(v);
@@ -149,12 +149,12 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     bright.forEach((star, i) => {
       const [x, y, z, k] = at(star.at);
       const front = 0.25 + 0.75 * Math.max(0, z), twinkle = 0.8 + 0.2 * Math.sin(ms / 600 + i * 1.7);
-      const size = (34 - 7 * star.mag) * k * twinkle;
+      const size = (34 - 7 * star.mag) * k * twinkle * dot;
       g.globalAlpha = front * 0.9;
       g.drawImage(star.glow, x - size / 2, y - size / 2, size, size);
       g.globalAlpha = front;
       g.fillStyle = "#fff";
-      g.beginPath(); g.arc(x, y, (2.8 - 0.5 * star.mag) * k * 0.9, 0, 2 * Math.PI); g.fill();
+      g.beginPath(); g.arc(x, y, (2.8 - 0.5 * star.mag) * k * 0.9 * dot, 0, 2 * Math.PI); g.fill();
     });
   }
 
@@ -210,11 +210,11 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
       g.fillStyle = "#f0dca6";
       for (const [x, y, z, k] of p) {
         // 별마다 다른 박자로 천천히 밝아졌다 어두워진다
-        const glow = 0.5 + 0.5 * Math.sin(ms / 900 + x * 0.05 + y * 0.03), size = 18 * k;
+        const glow = 0.5 + 0.5 * Math.sin(ms / 900 + x * 0.05 + y * 0.03), size = 18 * k * dot;
         g.globalAlpha = (0.2 + 0.8 * Math.max(0, z)) * (0.25 + 0.55 * glow);
         g.drawImage(halo, x - size / 2, y - size / 2, size, size);
         g.globalAlpha = 0.35 + 0.65 * Math.max(0, z);
-        g.beginPath(); g.arc(x, y, 1.9 * k, 0, 2 * Math.PI); g.fill();
+        g.beginPath(); g.arc(x, y, 1.9 * k * dot, 0, 2 * Math.PI); g.fill();
       }
     }
     if (p0 < 1) dust(p0);
@@ -226,8 +226,8 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   function resize() {
     const d = window.devicePixelRatio || 1;
-    w = innerWidth; h = innerHeight; const top = document.querySelector(".top")?.offsetHeight || 0; // 위쪽 메뉴에 가리지 않게
-    cy = (h + top) / 2; r = Math.min(w, h - top) * 0.45; // 원근까지 지름이 공간의 95%
+    w = innerWidth; h = innerHeight; dot = w < 720 ? 0.65 : 1; const top = document.querySelector(".top")?.offsetHeight || 0; // 위쪽 메뉴에 가리지 않게
+    cy = (h + top) / 2 + (w < 720 && h > w ? (h - top) * 0.05 : 0); r = Math.min(w, h - top) * 0.45; // 원근까지 지름이 공간의 95%
     // 드림캐처(style.css .dream)가 지구본 안에 들어가도록 지구본의 가운데와 반지름을 알려 준다
     const root = document.documentElement.style;
     root.setProperty("--gx", w / 2 + "px"); root.setProperty("--gy", cy + "px"); root.setProperty("--gr", r + "px");
