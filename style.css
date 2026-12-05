@@ -85,15 +85,7 @@ footer { padding: 24px; text-align: center; color: var(--dim); font: .82rem var(
 }
 
 /* 배경 선 그림. 가운데 큰 초승달 드림캐처가 메인이고 둘레에 구름·벚꽃·별자리. 만다라는 쓰지 않는다. */
-body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-repeat: no-repeat; }
-body::after {
-  opacity: .32;
-  background-image: url(assets/deco-cloud.svg), url(assets/deco-sakura.svg), url(assets/deco-sakura.svg), url(assets/deco-cloud-one.svg);
-  background-position: left 12px bottom 24px, left 3% top 90px, right 8% bottom 22%, right 16px bottom 20px;
-  background-size: 320px, 56px, 64px, 130px;
-}
 @media (max-width: 720px) {
-  body::after { opacity: .22; background-size: 190px, 36px, 44px, 84px; }
 }
 
 /* 3D 드림캐처 */
@@ -103,13 +95,13 @@ body::after {
 .dream img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .65; }
 .dream .ring { transform: translateZ(-30px); }
 .dream .light { transform: translateZ(-29px); opacity: 1; }
-.dream .deco { transform: translateZ(35px); }
+/* 리본은 달에 감겨 있으므로 달(.ring)과 같은 깊이에 고정해야 어긋나지 않는다 */
+.dream .deco { transform: translateZ(-29px); }
 .dream .cloud { animation: cloud-float 9s ease-in-out infinite alternate; }
 @keyframes cloud-float { from { transform: translate3d(-5px, 1px, 70px); } to { transform: translate3d(5px, -2px, 70px); } }
-body::after { animation: drift 8s ease-in-out infinite alternate; }
-@keyframes drift { to { transform: translate(10px, -8px); } }
+.dream .cloud2 { animation: cloud-float 7s ease-in-out -3s infinite alternate-reverse; }
 @media (max-width: 720px) { .dream img { opacity: .4; } .dream .light { opacity: .8; } .brand { font-size: 1rem; letter-spacing: .04em; gap: 7px; } .brand svg { width: 30px; height: 30px; padding: 5px; } nav { gap: 0; } nav a { padding: 2px 6px; font-size: .9rem; } }
-@media (prefers-reduced-motion: reduce) { .dream *, body::after { animation: none !important; } .dream .light { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dream * { animation: none !important; } .dream .light { display: none; } }
 .hero .btn { margin-top: 36px; }
 /* 앱 목록 카드 */
 #apps, .cards { display: grid; grid-template-columns: repeat(auto-fill, min(250px, 100%)); justify-content: start; gap: 18px; }
@@ -132,7 +124,6 @@ footer { padding: 14px; }
 /* 홈이 아닌 페이지는 배경 그림을 연하게 해 글이 잘 보이게 */
 body:not(:has(.hero)) > canvas { opacity: .35; }
 body:not(:has(.hero)) .dream { opacity: .3; }
-body:not(:has(.hero))::after { opacity: .12; }
 .video { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 24px; border: 1px solid var(--line); border-radius: 10px; }
 .video { margin: 0 auto; }
 .video-box { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); text-align: center; }
@@ -140,9 +131,9 @@ body:not(:has(.hero))::after { opacity: .12; }
 
 /* 드림캐처 조각마다 따로 움직인다. transform-origin은 각 조각이 매달린 자리(꽃은 꽃의 가운데). */
 .dream [class^="feather"] { animation: swing var(--t) ease-in-out var(--d) infinite alternate; }
-.dream .feather1 { transform-origin: 62.5% 45.5%; --a: 1.8deg; --t: 4.2s; --d: 0s; --z: 20px; }
-.dream .feather2 { transform-origin: 77% 37%; --a: 1.3deg; --t: 5.6s; --d: -2.1s; --z: 10px; }
-.dream .feather3 { transform-origin: 79.6% 25.6%; --a: 1deg; --t: 6.8s; --d: -4s; --z: 0px; }
+.dream .feather1 { transform-origin: 61.9% 44.8%; --a: 1.8deg; --t: 4.2s; --d: 0s; --z: -24px; }
+.dream .feather2 { transform-origin: 73.6% 35.9%; --a: 1.3deg; --t: 5.6s; --d: -2.1s; --z: -24px; }
+.dream .feather3 { transform-origin: 77.1% 25.6%; --a: 1deg; --t: 6.8s; --d: -4s; --z: -24px; }
 @keyframes swing { from { transform: translateZ(var(--z)) rotate(calc(var(--a) * -1)); } to { transform: translateZ(var(--z)) rotate(var(--a)); } }
 .dream [class^="flower"] { animation: bloom var(--t) ease-in-out var(--d) infinite alternate; }
 .dream .flower1 { transform-origin: 74.8% 40.9%; --a: 7deg; --t: 8s; --d: 0s; }
@@ -150,9 +141,7 @@ body:not(:has(.hero))::after { opacity: .12; }
 .dream .flower3 { transform-origin: 56.9% 43.8%; --a: 14deg; --t: 4.8s; --d: -1.5s; }
 @keyframes bloom { from { transform: translateZ(40px) rotate(calc(var(--a) * -1)) scale(.97); } to { transform: translateZ(40px) rotate(var(--a)) scale(1.03); } }
 .dream .tail { transform-origin: 73.4% 40.9%; animation: tail-wave 5s ease-in-out infinite alternate; }
-@keyframes tail-wave { from { transform: translateZ(25px) rotate(-2deg) skewX(-2.5deg); } 50% { transform: translateZ(25px) rotate(.4deg) skewX(1deg); } to { transform: translateZ(25px) rotate(2.4deg) skewX(2.5deg); } }
-.dream .deco { transform-origin: 30% 35%; animation: sash-wave 6.4s ease-in-out infinite alternate; }
-@keyframes sash-wave { from { transform: translateZ(35px) skewY(-.7deg) scaleY(.985); } to { transform: translateZ(35px) skewY(.7deg) scaleY(1.015); } }
+@keyframes tail-wave { from { transform: translateZ(-27px) rotate(-2deg) skewX(-2.5deg); } 50% { transform: translateZ(-27px) rotate(.4deg) skewX(1deg); } to { transform: translateZ(-27px) rotate(2.4deg) skewX(2.5deg); } }
 .faq ol { margin: 0; padding: 0 18px 16px 38px; color: var(--dim); }
 .faq li + li { margin-top: 6px; }
 .faq p + ol { padding-top: 0; }

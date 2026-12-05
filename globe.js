@@ -158,13 +158,43 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     });
   }
 
+  // 등장 장면: 펼쳐진 나선 은하가 돌면서 지구본 자리로 모인다. window.gatherStars를 부를 때만 쓴다.
+  let gather = null; // { start, duration }
+  window.gatherStars = (delay, duration) => { gather = { start: performance.now() + delay, duration }; };
+  const progress = () => {
+    if (!gather) return 1;
+    const t = Math.min(1, Math.max(0, (performance.now() - gather.start) / gather.duration));
+    if (t === 1) gather = null;
+    return t * t * (3 - 2 * t);
+  };
+  // 번호(seed)마다 정해지는 은하 속 자리: 나선팔 3개를 비스듬히 눕힌 모양
+  function galaxy(seed, p) {
+    const a = random(seed), b = random(seed + 0.37), far = 0.08 + 0.92 * Math.pow(a, 0.7);
+    const turn = Math.floor(b * 3) * (2 * Math.PI / 3) + far * 4.2 + (random(seed + 0.71) - 0.5) * 0.7 + p * 2.4;
+    const x = Math.cos(turn) * far * Math.max(w, h) * 0.58, y = Math.sin(turn) * far * Math.max(w, h) * 0.2;
+    return [w / 2 + x * 0.94 + y * 0.34, cy - x * 0.34 + y * 0.94];
+  }
+  function dust(p) {
+    g.fillStyle = "#f0dca6";
+    const count = w < 720 ? 220 : 500;
+    for (let i = 0; i < count; i++) {
+      const [x, y] = galaxy(i + 1000, p);
+      g.globalAlpha = (1 - p) * (0.25 + 0.6 * random(i));
+      g.fillRect(x, y, 1.6, 1.6);
+    }
+  }
+
   function draw(ms) {
     ms += performance.timeOrigin; // 페이지를 옮겨도 별·벚꽃잎이 이어지도록 실제 시각을 기준으로 그린다
     const spin = (ms / 90000) * 2 * Math.PI; // 90초에 한 바퀴
+    const p0 = progress();
     const at = ([lon, lat]) => {
       const [x, y, z] = place(lon, lat, spin, TILT);
       const s = 3.2 / (3.2 - z); // 원근: 앞쪽은 크게
-      return [w / 2 + x * r * s, cy - y * r * s, z, s];
+      const px = w / 2 + x * r * s, py = cy - y * r * s;
+      if (p0 === 1) return [px, py, z, s];
+      const [gx, gy] = galaxy(lon * 57.3 + lat * 113.1, p0);
+      return [gx + (px - gx) * p0, gy + (py - gy) * p0, z, s];
     };
     // 뒤쪽 면은 흐리게, 앞쪽 면은 진하게
     const segment = (a, b, color, back, front) => {
@@ -176,7 +206,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     g.lineWidth = 1;
     for (const [s, lines] of stars) {
       const p = s.map(at);
-      for (const l of lines) for (let i = 1; i < l.length; i++) segment(p[l[i - 1]], p[l[i]], "#d9bd7a", 0.03, 0.12);
+      for (const l of lines) for (let i = 1; i < l.length; i++) segment(p[l[i - 1]], p[l[i]], "#d9bd7a", 0.03 * p0 ** 4, 0.12 * p0 ** 4);
       g.fillStyle = "#f0dca6";
       for (const [x, y, z, k] of p) {
         // 별마다 다른 박자로 천천히 밝아졌다 어두워진다
@@ -187,9 +217,10 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
         g.beginPath(); g.arc(x, y, 1.9 * k, 0, 2 * Math.PI); g.fill();
       }
     }
+    if (p0 < 1) dust(p0);
     shine(ms, at);
     g.lineWidth = 1;
-    if (!still.matches) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); petals(ms); }
+    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); petals(ms); }
   }
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -219,7 +250,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   scene.className = "dream";
   scene.setAttribute("aria-hidden", "true");
   const turn = document.createElement("div");
-  for (const name of ["ring", "light", "feather1", "feather2", "feather3", "tail", "deco", "flower1", "flower2", "flower3", "cloud"]) {
+  for (const name of ["ring", "light", "feather1", "feather2", "feather3", "tail", "deco", "flower1", "flower2", "flower3", "cloud", "cloud2"]) {
     const img = document.createElement("img");
     img.src = "assets/moon-" + name + ".svg";
     img.alt = "";
