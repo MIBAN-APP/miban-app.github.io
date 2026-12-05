@@ -63,7 +63,13 @@ if (app.byContact) { btn.href = "contact.html"; btn.textContent = "문의하기"
         img.src = src;
         img.alt = `${app.name} 화면 ${i + 1}`;
         img.loading = "lazy";
-        shots.append(img);
+        const big = el("a");
+        big.href = src;
+        big.target = "_blank";
+        big.rel = "noopener";
+        big.title = "크게 보기";
+        big.append(img);
+        shots.append(big);
       });
       wrap.append(shots);
     }
@@ -119,6 +125,8 @@ if (box) {
       if (!app) return showMessage(detailBox, "그런 앱이 없어요. 앱 목록에서 골라 주세요.");
       document.title = app.name + " - MIBAN APP";
       renderApps([app], detailBox);
+      const help = document.getElementById("help-link");
+      if (help) help.href = "install.html#" + app.id.replace("miban-", ""); // install.html의 .guide id
     })
     .catch(() => showMessage(box, "앱 정보를 불러오지 못했어요. 새로고침해 보세요."));
 }
