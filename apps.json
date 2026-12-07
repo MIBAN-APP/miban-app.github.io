@@ -4,17 +4,17 @@
     "name": "MIBAN VIEW",
     "tagline": "바탕화면 위에 얹어 쓰는 가벼운 달력 앱",
     "description": "달력, 메모, 오늘 할 일, 폴더 카드를 바탕화면에 올려 두고 써요.\n날짜가 아직 없는 일은 메모에 적어 두었다가\n달력으로 끌어다 놓으면 그날 일정이 돼요.",
-    "icon": "assets/miban-icon.png",
+    "icon": "assets/miban-icon.webp",
     "download": "https://github.com/MIBAN-APP/miban-app.github.io/releases/download/view-v0.1.0-2/MIBAN-VIEW-Setup-0.1.0-win-x64.exe",
     "version": "0.1.0 베타",
     "platform": "Windows 전용 · 11 권장",
     "note": "설치 암호는 디스코드에서 알려 드려요",
     "video": "assets/miban-view-intro.mp4",
-    "videoPoster": "assets/miban-view-intro.jpg",
+    "videoPoster": "assets/miban-view-intro.webp",
     "screenshots": [
-      "assets/miban-view-calendar.png",
-      "assets/miban-view-memo-todo.png",
-      "assets/miban-view-folder.png"
+      "assets/miban-view-calendar.webp",
+      "assets/miban-view-memo-todo.webp",
+      "assets/miban-view-folder.webp"
     ]
   },
   {
@@ -22,17 +22,17 @@
     "name": "MIBAN BLOCKMATE",
     "tagline": "타자와 마우스에 반응하는 3D 블록 캐릭터",
     "description": "내 스킨으로 만든 3D 캐릭터를 화면 위에 띄워 두는 앱이에요.\n키보드를 치고 마우스를 움직이면 캐릭터가 따라 움직여서,\n방송 화면에 얹어 쓰기 좋아요.",
-    "icon": "assets/blockmate-icon.png",
+    "icon": "assets/blockmate-icon.webp",
     "download": "",
     "version": "1.2.0",
     "platform": "Windows 전용 · 11 권장",
     "note": "캐릭터를 넣어 만들어 드리는 방식이에요. 디스코드로 문의해 주세요",
     "video": "assets/blockmate-intro.mp4",
-    "videoPoster": "assets/blockmate-intro.png",
+    "videoPoster": "assets/blockmate-intro.webp",
     "screenshots": [
-      "assets/blockmate-character.png",
-      "assets/blockmate-hands.png",
-      "assets/blockmate-settings.png"
+      "assets/blockmate-character.webp",
+      "assets/blockmate-hands.webp",
+      "assets/blockmate-settings.webp"
     ],
     "byContact": true
   }
