@@ -103,22 +103,33 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     const lon = -1.1 + 2.2 * random(seed), lat = -0.8 + 1.6 * random(seed + 1), way = 2 * Math.PI * random(seed + 2);
     // 회전과 상관없이 앞쪽에 보이게
     const point = (p) => at([lon + p * 1.4 * Math.cos(way) - spin, Math.max(-1.45, Math.min(1.45, lat + p * 1.1 * Math.sin(way)))]);
-    g.strokeStyle = g.fillStyle = "#eaf6ff";
-    g.lineCap = "round";
-    let prev;
+    // 토막 선을 이어 그리면 겹친 자리가 점처럼 남으므로, 끝이 뾰족한 모양 하나를 번지는 색으로 칠한다
+    const pts = [];
     for (let i = 0; i <= 18; i++) { // i가 클수록 머리 쪽
       const p = head - (18 - i) * 0.02;
-      if (p < 0 || p > 1) { prev = null; continue; }
-      const q = point(p), fade = Math.sin(Math.PI * p) * (q[2] > 0 ? 1 : 0.25);
-      if (prev) {
-        g.globalAlpha = fade * (i / 18);
-        g.lineWidth = 0.5 + 1.8 * (i / 18);
-        g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(q[0], q[1]); g.stroke();
-      }
-      if (i === 18) { g.globalAlpha = fade; g.beginPath(); g.arc(q[0], q[1], 2.2, 0, 2 * Math.PI); g.fill(); }
-      prev = q;
+      if (p >= 0 && p <= 1) pts.push([...point(p), p]);
     }
-    g.lineCap = "butt";
+    if (pts.length < 2) return;
+    const tail = pts[0], front = pts[pts.length - 1];
+    const fade = Math.sin(Math.PI * pts[pts.length >> 1][4]) * (front[2] > 0 ? 1 : 0.25);
+    const left = [], right = [];
+    pts.forEach((q, i) => {
+      const from = pts[Math.max(0, i - 1)], to = pts[Math.min(pts.length - 1, i + 1)];
+      const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, half = 1.2 * (i / (pts.length - 1));
+      const nx = -(to[1] - from[1]) / len * half, ny = (to[0] - from[0]) / len * half;
+      left.push([q[0] + nx, q[1] + ny]);
+      right.unshift([q[0] - nx, q[1] - ny]);
+    });
+    const shade = g.createLinearGradient(tail[0], tail[1], front[0], front[1]);
+    shade.addColorStop(0, "rgba(234,246,255,0)");
+    shade.addColorStop(1, "rgba(234,246,255,.9)");
+    g.globalAlpha = fade;
+    g.fillStyle = shade;
+    g.beginPath();
+    for (const [x, y] of left.concat(right)) g.lineTo(x, y);
+    g.fill();
+    g.fillStyle = "#eaf6ff";
+    g.beginPath(); g.arc(front[0], front[1], 1.4, 0, 2 * Math.PI); g.fill();
   }
 
   // 별 주위의 은은한 빛(한 번 그려 두고 재사용)
