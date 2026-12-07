@@ -226,7 +226,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   function resize() {
-    const d = window.devicePixelRatio || 1;
+    const d = Math.min(window.devicePixelRatio || 1, 2); // 3배 화면은 2배로만 그려 배터리를 아낀다
     w = innerWidth; h = innerHeight; dot = w < 720 ? 0.65 : 1; const top = document.querySelector(".top")?.offsetHeight || 0; // 위쪽 메뉴에 가리지 않게
     cy = (h + top) / 2 + (w < 720 && h > w ? (h - top) * 0.05 : 0); r = Math.min(w, h - top) * 0.45; // 원근까지 지름이 공간의 95%
     // 드림캐처(style.css .dream)가 지구본 안에 들어가도록 지구본의 가운데와 반지름을 알려 준다
@@ -236,8 +236,10 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     g.setTransform(d, 0, 0, d, 0, 0);
     draw(performance.now());
   }
+  let last = 0;
   function loop(ms) {
-    if (!still.matches) draw(ms);
+    // 평소에는 초당 30번만 그리고, 홈의 별 모으기 장면은 매 순간 그린다
+    if (!still.matches && (gather || ms - last >= 32)) { last = ms; draw(ms); }
     requestAnimationFrame(loop);
   }
   addEventListener("resize", resize);
