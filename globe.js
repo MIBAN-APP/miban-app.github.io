@@ -252,7 +252,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   const turn = document.createElement("div");
   for (const name of ["ring", "light", "feather1", "feather2", "feather3", "tail", "deco", "flower1", "flower2", "flower3", "cloud", "cloud2"]) {
     const img = document.createElement("img");
-    img.src = "assets/moon-" + name + ".svg";
+    img.src = "/assets/moon-" + name + ".svg";
     img.alt = "";
     img.className = name;
     turn.append(img);

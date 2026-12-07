@@ -33,16 +33,42 @@ function appIcon(app) {
   img.addEventListener("error", () => img.replaceWith(fallback()));
   return img;
 }
+// 가장 최근 "바뀐 점"이 14일 안이면 새 버전으로 본다. 날짜가 없거나 잘못되면 표시하지 않는다.
+function isNew(app, now = Date.now()) {
+  const days = (now - Date.parse(app.changes?.[0]?.date)) / 86400000;
+  return days >= -1 && days <= 14; // -1: 시간대 차이로 올린 날이 '내일'이 되는 경우
+}
+
+// 접어 두고, 누르면 최신 버전부터 모두 보여 준다.
+function changeList(changes) {
+  const box = el("details", "changes");
+  box.append(el("summary", "", "업데이트 내용 펼쳐 보기"));
+  for (const c of changes) {
+    const ul = el("ul");
+    for (const item of c.items || []) ul.append(el("li", "", item));
+    box.append(el("h3", "", [c.version, c.date].filter(Boolean).join(" · ")), ul);
+  }
+  return box;
+}
+
 function renderApps(apps, container) {
   container.replaceChildren();
   for (const app of apps) {
     const head = el("div", "app-head");
 
-    head.append(appIcon(app));
+    // 앱 탭의 카드를 그대로 보여 준다 (이름은 옆의 제목이 읽히므로 카드는 장식)
+    const cover = el("div", "card cover");
+    cover.dataset.app = app.id;
+    cover.setAttribute("aria-hidden", "true");
+    cover.append(appIcon(app), el("span", "cover-name", app.name));
+    head.append(cover);
 
     const info = el("div");
-    info.append(el("h1", "", app.name), el("p", "tagline", app.tagline));
-    if (app.version) info.append(el("p", "meta", "버전 " + app.version));
+    const title = el("h1", "", app.name);
+    if (isNew(app)) title.append(" ", el("span", "new-badge", "Update"));
+    info.append(title, el("p", "tagline", app.tagline));
+    const date = app.changes?.[0]?.date; // 가장 최근 "바뀐 점"의 날짜
+    if (app.version) info.append(el("p", "meta", "버전 " + app.version + (date ? " · " + date.replaceAll("-", ".") + " 업데이트" : "")));
     if (app.platform) info.append(el("p", "meta", app.platform));
 
     const action = el("div", "app-action");
@@ -85,6 +111,7 @@ if (app.byContact) { btn.href = "contact.html"; btn.textContent = "문의하기"
       box.append(el("h2", "", "소개 영상"), video);
       wrap.append(box);
     }
+    if (Array.isArray(app.changes) && app.changes.length) wrap.append(changeList(app.changes));
     container.append(wrap);
   }
 }
@@ -93,9 +120,24 @@ function showMessage(container, text) {
   container.replaceChildren(el("p", "notice", text));
 }
 
+// 목록 카드가 나타날 자리에 빛줄기를 한 번 비춘다. (offset 값은 카드가 도는 중에도 제자리를 알려 준다)
+function lightBeams() {
+  const pageWidth = document.documentElement.clientWidth;
+  document.querySelectorAll(".cards .app.card, #apps .app.card").forEach((card, i) => {
+    if (!card.offsetParent) return; // 숨겨진 카드
+    let x = card.offsetWidth / 2, y = 0;
+    for (let e = card; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    const beam = el("span", "beam"), width = Math.min(card.offsetWidth * 1.9, Math.min(x, pageWidth - x) * 2 / 1.3); // 1.3: 번짐이 끝에 벌어지는 배율, 화면 밖으로 안 나가게
+    beam.setAttribute("aria-hidden", "true");
+    Object.assign(beam.style, { left: x - width / 2 + "px", top: y - 4 + "px", width: width + "px", height: card.offsetHeight + 8 + "px", animationDelay: Math.min(i, 2) * 0.12 + "s" });
+    document.body.append(beam);
+    setTimeout(() => beam.remove(), 1600);
+  });
+}
+
 // 페이지마다 있는 요소만 처리한다.
 const discord = document.getElementById("discord");
-if (discord) setLink(discord, DISCORD_URL, "디스코드로 문의하기");
+if (discord) setLink(discord, DISCORD_URL);
 
 // 앱 목록(apps.html): 앱마다 자기 페이지로 가는 칸
 function renderList(apps, container) {
@@ -103,7 +145,8 @@ function renderList(apps, container) {
   for (const app of apps) {
     const link = el("a", "app card app-link");
     link.href = "app.html?id=" + encodeURIComponent(app.id);
-    link.append(appIcon(app), el("h3", "", app.name), el("span", "more", "자세히 보기 →"));
+    link.append(appIcon(app), el("h3", "", app.name));
+    if (isNew(app)) { link.classList.add("updated"); link.setAttribute("aria-label", app.name + ", 업데이트됨"); } // 이름이 빛난다
     container.append(link);
   }
 }
@@ -119,7 +162,7 @@ if (box) {
     })
     .then((apps) => {
       if (!Array.isArray(apps) || apps.length === 0) return showMessage(box, "아직 올라온 앱이 없어요.");
-      if (listBox) return renderList(apps, listBox);
+      if (listBox) { renderList(apps, listBox); return lightBeams(); }
       const id = new URLSearchParams(location.search).get("id");
       const app = apps.find((a) => a.id === id);
       if (!app) return showMessage(detailBox, "그런 앱이 없어요. 앱 목록에서 골라 주세요.");
@@ -130,3 +173,4 @@ if (box) {
     })
     .catch(() => showMessage(box, "앱 정보를 불러오지 못했어요. 새로고침해 보세요."));
 }
+if (!listBox) lightBeams(); // 문제 해결·문의는 카드가 처음부터 있다

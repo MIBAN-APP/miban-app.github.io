@@ -1,0 +1,198 @@
+/* 밤의 동화책 · 양장 테마. style.css 위에 덮어쓴다. 그림자 없이 선만. */
+:root {
+  --gold: #d9bd7a; --sakura: #d49cb0;
+  --text: #ece4d2; --dim: #a9a7ae; --cyan: #d9bd7a; --violet: #f1dfb2;
+  --line: rgb(217 189 122 / .28);
+  --serif: "Constantia", "Gowun Batang", "Noto Serif KR", "AppleMyungjo", "Batang", serif;
+  --mono: var(--serif);
+}
+body { line-height: 1.85; }
+
+.top { min-height: 68px; border-bottom: 1px solid var(--line); }
+.brand { font: 700 1.35rem var(--serif); letter-spacing: .1em; }
+.top .brand, .brand:hover { color: var(--gold); }
+.brand svg, .brand:hover svg { width: 32px; height: 32px; padding: 0; border: 0; }
+
+/* 메뉴: 글자만. 고른 것만 금색 + 아래 가는 선 */
+.top nav { gap: 14px; }
+.top nav a, .top nav a:hover, .top nav a[aria-current="page"] { padding: 4px 6px; border: 0; border-radius: 0; font-family: var(--serif); background: linear-gradient(var(--gold), var(--gold)) center bottom / 0 1px no-repeat; transition: background-size .3s, color .3s; }
+.top nav a:hover { color: var(--text); background-size: 40% 1px; }
+.top nav a[aria-current="page"] { color: var(--gold); background-size: 100% 1px; }
+
+h1, h2, h3, .hero h1 { font-family: var(--serif); letter-spacing: .02em; }
+.band { border-bottom: 0; }
+.band > h1 { text-align: center; font-size: 1.9rem; font-weight: 400; }
+.band > h1::after { content: "✦"; display: block; width: 180px; margin: 4px auto 0; font-size: .8rem; color: var(--gold); background: linear-gradient(var(--line), var(--line)) left / 70px 1px no-repeat, linear-gradient(var(--line), var(--line)) right / 70px 1px no-repeat; }
+
+.hero h1 { margin: 6px 0; color: #fbf1d8; font-weight: 400; }
+.label { margin: 0; color: var(--gold); font-size: 1.08rem; }
+
+.card h3 { font-weight: 400; font-size: 1.45rem; }
+.more { font-size: .95rem; border-bottom: 1px solid var(--line); }
+
+/* 앱 상세: 펼친 책장 */
+#app-detail .app { border: 1px solid var(--gold); border-radius: 6px; padding: 38px clamp(18px, 4vw, 48px); background: rgb(14 18 29 / .9); outline: 1px solid var(--line); outline-offset: 6px; }
+.app h1, .app h3 { font-weight: 400; }
+.desc { color: var(--text); }
+.icon { border-radius: 50%; }
+.btn, .btn:hover { border: 3px double var(--gold); border-radius: 999px; color: #fbf1d8; font-weight: 400; padding: 9px 30px; }
+.btn:hover { background: rgb(217 189 122 / .14); }
+.btn.disabled { border-color: var(--line); color: var(--dim); }
+.shots img { border-radius: 3px; padding: 5px; border-color: var(--line); }
+.video { border-radius: 4px; }
+.note { color: var(--sakura); }
+
+@media (max-width: 720px) {
+  .brand { font-size: .95rem; gap: 6px; letter-spacing: .04em; }
+  .brand svg, .brand:hover svg { width: 30px; height: 30px; padding: 0; }
+  .top nav { gap: 4px; }
+  .top nav a, .top nav a:hover, .top nav a[aria-current="page"] { padding: 3px 4px; font-size: .88rem; }
+}
+@media (prefers-reduced-motion: reduce) { .top nav a, .app.card { transition: none; } }
+
+/* ───── 빈티지 양장본 ───── */
+:root { --frame: url(assets/frame.svg) 40; }
+
+/* 위쪽 선: 겹선과 가운데 마름모 */
+.top { border-bottom: 3px double var(--line); }
+.top::after { content: "❖"; position: absolute; left: 50%; bottom: -10px; translate: -50% 0; padding: 0 8px; background: var(--bg); color: var(--gold); font-size: 11px; line-height: 16px; }
+
+/* 앱 카드: 양장 느낌 (천 질감 표지 + 금박 틀) */
+#apps, .cards { grid-template-columns: repeat(auto-fit, min(260px, 100%)); justify-content: center; gap: 34px; }
+.app.card { min-height: 340px; border: 30px solid transparent; border-image: var(--frame) / 30px stretch; border-radius: 0; padding: 0; transition: translate .3s;
+  background: repeating-linear-gradient(45deg, rgb(255 255 255 / .018) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgb(0 0 0 / .12) 0 1px, transparent 1px 3px), var(--cloth, #172c40); background-origin: border-box; background-clip: border-box; }
+.app.card:nth-child(even) { --cloth: #3b1f27; }
+.app.card .icon { width: 84px; height: 84px; padding: 5px; border: 1px solid var(--gold); outline: 1px solid var(--line); outline-offset: 4px; }
+.app.card:hover { translate: 0 -8px; }
+.more { border: 0; }
+
+/* 상세 화면 틀·그림·버튼 */
+#app-detail .app { border: 34px solid transparent; border-image: var(--frame) / 34px stretch; border-radius: 0; outline: 0; padding: 12px clamp(2px, 3vw, 30px); background-clip: border-box; }
+.shots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.shots > :nth-child(n+4) { display: none; }
+.shots img { aspect-ratio: 3 / 4; border: 14px solid transparent; border-image: var(--frame) / 14px stretch; border-radius: 0; padding: 0; background: rgb(236 228 210 / .06); }
+.btn, .btn:hover { border: 14px solid transparent; border-image: var(--frame) / 14px stretch; border-radius: 0; padding: 0 20px; }
+@media (max-width: 720px) {
+  .shots { gap: 4px; }
+  .shots img { border-width: 8px; border-image-width: 8px; }
+  #app-detail .app { border-width: 22px; border-image-width: 22px; padding-left: 0; padding-right: 0; }
+}
+
+/* 문제 해결·문의 */
+.band > h1, #help > p, .guide h2, .guide > p { text-align: center; }
+.band > h1::after { margin-left: auto; margin-right: auto; }
+.guide { max-width: 760px; margin: 40px auto 0; }
+.guide h2 { font-weight: 400; }
+.faq { border: 24px solid transparent; border-image: var(--frame) / 24px stretch; border-radius: 0; background: rgb(14 18 29 / .92); background-clip: border-box; }
+.faq summary::marker { color: var(--gold); content: "❖  "; font-size: .75em; }
+.faq summary { font-family: var(--serif); }
+#help > .small:last-child, #apps-section > .small, #contact > .small { text-align: center; margin-top: 32px; }
+#contact { text-align: center; }
+@media (max-width: 720px) { .faq { border-width: 16px; border-image-width: 16px; } }
+#help { max-width: none; }
+
+/* 고운바탕 (OFL, assets/fonts/OFL.txt). 본문까지 같은 글꼴 */
+@font-face { font-family: "Gowun Batang"; src: url(assets/fonts/GowunBatang-Regular.ttf) format("truetype"); font-display: swap; }
+body, .btn, .meta, .note { font-family: var(--serif); }
+h1, h2, h3, .brand, summary, b { font-synthesis: weight; }
+.brand svg, .brand:hover svg { width: 26px; height: 26px; }
+@media (max-width: 720px) { .brand svg, .brand:hover svg { width: 22px; height: 22px; } }
+/* 앱 탭의 카드만 선이 살짝 굵은 틀 */
+#apps .app.card { border-image-source: url(assets/frame-card.svg); }
+/* Constantia 숫자는 위아래가 들쭉날쭉해 가지런한 숫자를 쓴다 */
+body { font-variant-numeric: lining-nums; }
+
+/* 모서리 장식 바깥으로 배경이 네모나게 삐져나오지 않게, 장식 곡선대로 자른다. --f는 틀 두께 */
+.app.card { --f: 30px; }
+#app-detail .app { --f: 34px; }
+.faq { --f: 24px; }
+.shots img { --f: 14px; }
+@media (max-width: 720px) { #app-detail .app { --f: 22px; } .faq { --f: 16px; } .shots img { --f: 8px; } }
+.app.card, .cover, #app-detail .app, .sheet, .faq, .shots img { clip-path: polygon(calc(var(--f) * 0.0575) calc(var(--f) * 1), calc(var(--f) * 0.0575) calc(var(--f) * 0.65), calc(var(--f) * 0.075) calc(var(--f) * 0.65), calc(var(--f) * 0.1832) calc(var(--f) * 0.6289), calc(var(--f) * 0.2469) calc(var(--f) * 0.575), calc(var(--f) * 0.2684) calc(var(--f) * 0.5023), calc(var(--f) * 0.25) calc(var(--f) * 0.425), calc(var(--f) * 0.2219) calc(var(--f) * 0.3555), calc(var(--f) * 0.2125) calc(var(--f) * 0.3), calc(var(--f) * 0.2219) calc(var(--f) * 0.2633), calc(var(--f) * 0.25) calc(var(--f) * 0.25), calc(var(--f) * 0.2633) calc(var(--f) * 0.2219), calc(var(--f) * 0.3) calc(var(--f) * 0.2125), calc(var(--f) * 0.3555) calc(var(--f) * 0.2219), calc(var(--f) * 0.425) calc(var(--f) * 0.25), calc(var(--f) * 0.5023) calc(var(--f) * 0.2684), calc(var(--f) * 0.575) calc(var(--f) * 0.2469), calc(var(--f) * 0.6289) calc(var(--f) * 0.1832), calc(var(--f) * 0.65) calc(var(--f) * 0.0575), calc(var(--f) * 1) calc(var(--f) * 0.0575), calc(100% - var(--f) * 1) calc(var(--f) * 0.0575), calc(100% - var(--f) * 0.65) calc(var(--f) * 0.0575), calc(100% - var(--f) * 0.6289) calc(var(--f) * 0.1832), calc(100% - var(--f) * 0.575) calc(var(--f) * 0.2469), calc(100% - var(--f) * 0.5023) calc(var(--f) * 0.2684), calc(100% - var(--f) * 0.425) calc(var(--f) * 0.25), calc(100% - var(--f) * 0.3555) calc(var(--f) * 0.2219), calc(100% - var(--f) * 0.3) calc(var(--f) * 0.2125), calc(100% - var(--f) * 0.2633) calc(var(--f) * 0.2219), calc(100% - var(--f) * 0.25) calc(var(--f) * 0.25), calc(100% - var(--f) * 0.2219) calc(var(--f) * 0.2633), calc(100% - var(--f) * 0.2125) calc(var(--f) * 0.3), calc(100% - var(--f) * 0.2219) calc(var(--f) * 0.3555), calc(100% - var(--f) * 0.25) calc(var(--f) * 0.425), calc(100% - var(--f) * 0.2684) calc(var(--f) * 0.5023), calc(100% - var(--f) * 0.2469) calc(var(--f) * 0.575), calc(100% - var(--f) * 0.1832) calc(var(--f) * 0.6289), calc(100% - var(--f) * 0.075) calc(var(--f) * 0.65), calc(100% - var(--f) * 0.0575) calc(var(--f) * 0.65), calc(100% - var(--f) * 0.0575) calc(var(--f) * 1), calc(100% - var(--f) * 0.0575) calc(100% - var(--f) * 1), calc(100% - var(--f) * 0.0575) calc(100% - var(--f) * 0.65), calc(100% - var(--f) * 0.075) calc(100% - var(--f) * 0.65), calc(100% - var(--f) * 0.1832) calc(100% - var(--f) * 0.6289), calc(100% - var(--f) * 0.2469) calc(100% - var(--f) * 0.575), calc(100% - var(--f) * 0.2684) calc(100% - var(--f) * 0.5023), calc(100% - var(--f) * 0.25) calc(100% - var(--f) * 0.425), calc(100% - var(--f) * 0.2219) calc(100% - var(--f) * 0.3555), calc(100% - var(--f) * 0.2125) calc(100% - var(--f) * 0.3), calc(100% - var(--f) * 0.2219) calc(100% - var(--f) * 0.2633), calc(100% - var(--f) * 0.25) calc(100% - var(--f) * 0.25), calc(100% - var(--f) * 0.2633) calc(100% - var(--f) * 0.2219), calc(100% - var(--f) * 0.3) calc(100% - var(--f) * 0.2125), calc(100% - var(--f) * 0.3555) calc(100% - var(--f) * 0.2219), calc(100% - var(--f) * 0.425) calc(100% - var(--f) * 0.25), calc(100% - var(--f) * 0.5023) calc(100% - var(--f) * 0.2684), calc(100% - var(--f) * 0.575) calc(100% - var(--f) * 0.2469), calc(100% - var(--f) * 0.6289) calc(100% - var(--f) * 0.1832), calc(100% - var(--f) * 0.65) calc(100% - var(--f) * 0.0575), calc(100% - var(--f) * 1) calc(100% - var(--f) * 0.0575), calc(var(--f) * 1) calc(100% - var(--f) * 0.0575), calc(var(--f) * 0.65) calc(100% - var(--f) * 0.0575), calc(var(--f) * 0.6289) calc(100% - var(--f) * 0.1832), calc(var(--f) * 0.575) calc(100% - var(--f) * 0.2469), calc(var(--f) * 0.5023) calc(100% - var(--f) * 0.2684), calc(var(--f) * 0.425) calc(100% - var(--f) * 0.25), calc(var(--f) * 0.3555) calc(100% - var(--f) * 0.2219), calc(var(--f) * 0.3) calc(100% - var(--f) * 0.2125), calc(var(--f) * 0.2633) calc(100% - var(--f) * 0.2219), calc(var(--f) * 0.25) calc(100% - var(--f) * 0.25), calc(var(--f) * 0.2219) calc(100% - var(--f) * 0.2633), calc(var(--f) * 0.2125) calc(100% - var(--f) * 0.3), calc(var(--f) * 0.2219) calc(100% - var(--f) * 0.3555), calc(var(--f) * 0.25) calc(100% - var(--f) * 0.425), calc(var(--f) * 0.2684) calc(100% - var(--f) * 0.5023), calc(var(--f) * 0.2469) calc(100% - var(--f) * 0.575), calc(var(--f) * 0.1832) calc(100% - var(--f) * 0.6289), calc(var(--f) * 0.075) calc(100% - var(--f) * 0.65), calc(var(--f) * 0.0575) calc(100% - var(--f) * 0.65), calc(var(--f) * 0.0575) calc(100% - var(--f) * 1)); }
+/* 잘라내면 초점 테두리가 안 보이므로 밝기로 표시 (키보드 사용자) */
+.app.card:focus-visible, .shots a:focus-visible img { filter: brightness(1.45); }
+
+/* 홈을 뺀 모든 탭은 앱 탭과 같은 모양: 가운데 제목, 가운데 카드, 같은 굵은 틀 */
+.cards .app.card, #app-detail .app, .faq { border-image-source: url(assets/frame-card.svg); }
+#contact { max-width: none; }
+footer::before { content: "✦"; display: block; color: var(--gold); }
+
+/* 설명 화면의 앱 카드 (앱 탭 카드와 같은 천·틀) */
+.cover { --f: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 150px; height: 196px; border: 20px solid transparent; border-image: url(assets/frame-card.svg) 40 / 20px stretch; text-align: center;
+  background: repeating-linear-gradient(45deg, rgb(255 255 255 / .018) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgb(0 0 0 / .12) 0 1px, transparent 1px 3px), var(--cloth, #172c40); background-origin: border-box; background-clip: border-box; }
+.cover[data-app="miban-blockmate"] { --cloth: #3b1f27; }
+.cover .icon { width: 56px; height: 56px; padding: 3px; border: 1px solid var(--gold); border-radius: 50%; outline: 1px solid var(--line); outline-offset: 4px; }
+.cover .cover-name { margin: 0; font: 400 .9rem var(--serif); color: var(--text); white-space: nowrap; }
+#app-detail .app-head { grid-template-columns: auto auto; justify-content: center; gap: 12px 34px; }
+#app-detail .app-head .cover { grid-row: span 2; }
+#app-detail .app-action { grid-column: 2; text-align: left; align-self: start; }
+@media (max-width: 720px) { #app-detail .app-head { grid-template-columns: 1fr; justify-items: center; text-align: center; } #app-detail .app-head .cover { grid-row: auto; } #app-detail .app-action { grid-column: 1; text-align: center; } }
+#help:has(.guide:target) > h1, #help:has(.guide:target) > .cards { display: none; }
+.guide:target { margin-top: 0; }
+.guide .cover { margin: 0 auto 28px; }
+/* 문제 해결 화면: 카드(왼쪽)와 설명을 하나의 틀 안에 (앱 설명 화면과 같은 틀) */
+.guide:target { max-width: 940px; }
+.guide:target > p:first-child { text-align: left; }
+.sheet { --f: 34px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 34px; border: 34px solid transparent; border-image: url(assets/frame-card.svg) 40 / 34px stretch; padding: 12px clamp(2px, 3vw, 30px); background: rgb(14 18 29 / .9); }
+.sheet .cover { margin: 0; }
+.sheet .small { margin: 0 0 8px; text-align: left; }
+.sheet .faq { border: 0; background: none; clip-path: none; }
+@media (max-width: 720px) {
+  .sheet { --f: 22px; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; border-width: 22px; border-image-width: 22px; padding-left: 0; padding-right: 0; }
+  .sheet-body { justify-self: stretch; }
+  .sheet .small { text-align: center; }
+}
+/* #help h2 규칙보다 우선해야 해서 #help를 붙인다. 목록의 큰 카드와 같은 모양 */
+.cover { gap: 10px; }
+.cover .cover-name, #help .cover h2.cover-name { max-width: 110px; text-align: center; white-space: normal; margin: 0; line-height: 1.5; font-size: .95rem; color: var(--text); }
+/* 새 버전 표시와 바뀐 점 */
+.new-badge { display: inline-block; margin-left: 6px; font-family: var(--serif); font-size: 1rem; letter-spacing: .02em; color: transparent; background: linear-gradient(100deg, var(--gold) 40%, #fff6d8 50%, var(--gold) 60%) 100% 0 / 300% 100%; background-clip: text; animation: update-shine 2.4s ease-in-out infinite; }
+@keyframes update-shine { 60%, 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .new-badge { animation: none; } }
+.changes { max-width: 620px; margin: 40px auto 0; padding-top: 22px; border-top: 1px solid var(--line); }
+.changes summary { cursor: pointer; text-align: center; color: var(--gold); font-family: var(--serif); }
+.changes h3 { margin: 18px 0 6px; font-size: 1rem; font-weight: 400; }
+.changes ul { margin: 0; padding-left: 20px; color: var(--dim); }
+#contact svg.icon { color: var(--gold); }
+/* 디스코드 이름과 업데이트된 앱 이름: "Update"와 같은 빛 효과 */
+#discord:not(.disabled) h3, .app.card.updated h3 { color: transparent; background: linear-gradient(100deg, var(--gold) 40%, #fff6d8 50%, var(--gold) 60%) 100% 0 / 300% 100%; background-clip: text; animation: update-shine 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { #discord:not(.disabled) h3, .app.card.updated h3 { animation: none; } }
+/* 카드의 앱 이름은 띄어쓰기에서 두 줄로 (keep-all: 한글 이름은 글자 중간에서 끊지 않음) */
+.app.card h3, .cover .cover-name, #help .cover h2.cover-name { width: min-content; word-break: keep-all; white-space: normal; text-align: center; line-height: 1.4; }
+/* 설명 글은 낱말 중간이나 마지막 한 글자만 넘기지 않기 */
+.tagline, .desc, .small, .note, .meta { word-break: keep-all; text-wrap: balance; }
+/* 휴대폰: 목록 카드를 작게, 두 장씩 나란히 */
+@media (max-width: 720px) {
+  #apps, .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  #apps .app.card, .cards .app.card { --f: 18px; flex: 0 0 calc(50% - 5px); box-sizing: border-box; width: calc(50% - 5px); min-width: 0; min-height: 200px; margin: 0; border-width: 18px; border-image-width: 18px; gap: 10px; }
+  #apps .app.card .icon, .cards .app.card .icon { width: 56px; height: 56px; padding: 3px; }
+  #apps .app.card h3, .cards .app.card h3 { margin: 0; font-size: .95rem; }
+}
+/* 목록 카드 등장 (약 2초, 한 번만): 세로 빛(.beam) → 두 바퀴 돌며 나타남 → 광택이 지나감 */
+@keyframes card-in { from { opacity: 0; transform: perspective(900px) rotateY(-720deg) scale(.7); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
+#apps .app.card, .cards .app.card { position: relative; animation: card-in 1.01s .27s cubic-bezier(.25, .6, .2, 1) backwards; }
+#apps .app.card::after, .cards .app.card::after { content: ""; position: absolute; inset: calc(var(--f) * -.6); pointer-events: none; opacity: 0; background: linear-gradient(112deg, transparent 36%, rgb(255 236 190 / .07) 42%, rgb(255 244 214 / .34) 49%, rgb(255 236 190 / .07) 54%, transparent 56%, rgb(255 250 235 / .22) 59%, transparent 62%) no-repeat; background-size: 300% 100%; background-position: 100% 0; animation: card-gloss .69s 1.31s cubic-bezier(.4, 0, .3, 1); }
+@keyframes card-gloss { 0% { opacity: 0; background-position: 100% 0; } 15%, 85% { opacity: 1; } 100% { opacity: 0; background-position: 0 0; } }
+#apps .app.card:nth-child(2), .cards .app.card:nth-child(2) { animation-delay: .39s; }
+#apps .app.card:nth-child(2)::after, .cards .app.card:nth-child(2)::after { animation-delay: 1.43s; }
+#apps .app.card:nth-child(n+3), .cards .app.card:nth-child(n+3) { animation-delay: .51s; }
+#apps .app.card:nth-child(n+3)::after, .cards .app.card:nth-child(n+3)::after { animation-delay: 1.55s; }
+/* 세로 빛: 옅은 번짐 + 가는 심지. 카드는 잘리므로 카드 바깥에 따로 그린다 */
+.beam { position: absolute; z-index: 5; pointer-events: none; }
+.beam::after { position: absolute; pointer-events: none; opacity: 0; }
+.beam::before { content: ""; position: absolute; inset: 0; opacity: 0; animation: beam-door 1.07s ease-in-out both; animation-delay: inherit; filter: blur(22px); background: radial-gradient(closest-side, rgb(255 242 208 / .3), rgb(255 232 180 / .2) 18%, rgb(255 226 165 / .11) 34%, rgb(255 220 150 / .055) 50%, rgb(255 216 142 / .022) 68%, rgb(255 214 140 / .006) 84%, rgb(255 214 140 / 0)); }
+.beam::after { content: ""; left: 50%; top: 0; bottom: 0; width: 28px; margin-left: -14px; background: radial-gradient(closest-side, rgb(255 250 232 / .85), rgb(255 250 232 / 0)) center / 3px 100% no-repeat, radial-gradient(closest-side, rgb(255 232 165 / .5), rgb(255 220 140 / 0)) center / 9px 85% no-repeat, radial-gradient(closest-side, rgb(255 214 130 / .2), rgb(255 214 130 / 0)) center / 24px 65% no-repeat; animation: beam-core .6s ease-out both; animation-delay: inherit; }
+/* 번짐은 옆으로 벌어지고(::before), 심지는 위아래로 뻗는다(::after) */
+@keyframes beam-door { 0% { opacity: 0; transform: scaleX(.04); } 20% { opacity: 1; transform: scaleX(.12); } 55% { opacity: .85; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.3); } }
+@keyframes beam-core { 0% { opacity: 0; transform: scaleY(.05); } 35% { opacity: .65; transform: scaleY(1.08); } 55% { opacity: .6; transform: scaleY(1); } 100% { opacity: 0; transform: scale(.4, 1.1); } }
+@media (prefers-reduced-motion: reduce) { #apps .app.card, .cards .app.card, #apps .app.card::after, .cards .app.card::after { animation: none; } .beam { display: none; } }
+/* PC 목록 카드 크기 (중간 210×294). 휴대폰은 위의 절반 폭 규칙을 쓴다 */
+@media (min-width: 721px) {
+  #apps, .cards { grid-template-columns: repeat(auto-fit, min(210px, 100%)); gap: 26px; }
+  #apps .app.card, .cards .app.card { --f: 24px; box-sizing: border-box; width: 210px; min-height: 294px; border-width: 24px; border-image-width: 24px; gap: 14px; }
+  #apps .app.card .icon, .cards .app.card .icon { width: 68px; height: 68px; }
+  #apps .app.card h3, .cards .app.card h3 { margin: 0; font-size: 1.18rem; }
+}
+/* 앱 설명: apps.json의 줄바꿈을 그대로 보여 준다 */
+.desc { white-space: pre-line; text-align: center; margin-left: auto; margin-right: auto; }
+@media (max-width: 480px) { .desc { white-space: normal; } }

@@ -6,18 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>문제 해결 - MIBAN APP</title>
-  <meta name="description" content="미반(MIBAN) 앱을 소개하고 내려받는 곳입니다.">
+  <meta name="description" content="미반(MIBAN) 앱을 소개하고 내려받는 곳이에요.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="문제 해결 - MIBAN APP">
-  <meta property="og:description" content="미반(MIBAN) 앱을 소개하고 내려받는 곳입니다.">
+  <meta property="og:description" content="미반(MIBAN) 앱을 소개하고 내려받는 곳이에요.">
   <meta property="og:image" content="https://miban-app.github.io/assets/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10"/></svg><span>MIBAN APP</span></a>
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 11.500Q8 8.500 12 4Q16 8.500 21.500 11.500M5.500 11v9.500h13V11M10 20.500v-4a2 2 0 0 1 4 0v4"/></svg><span>MIBAN APP</span></a>
     <nav aria-label="바로가기">
       <a href="apps.html">앱</a>
       <a href="install.html" aria-current="page">문제 해결</a>
@@ -27,87 +28,94 @@
 
   <main>
     <section id="help" class="band" aria-labelledby="help-title">
-      <h1 id="help-title">Windows 문제 해결</h1>
-      <p>앱을 골라 주세요.</p>
+      <h1 id="help-title">앱 문제 해결</h1>
       <div class="cards">
-        <a class="app card app-link" href="#view"><img class="icon" src="assets/miban-icon.png" alt="" width="96" height="96"><h3>미반 뷰</h3><span class="more">해결 방법 보기 →</span></a>
-        <a class="app card app-link" href="#blockmate"><img class="icon" src="assets/blockmate-icon.png" alt="" width="96" height="96"><h3>미반 블록메이트</h3><span class="more">해결 방법 보기 →</span></a>
+        <a class="app card app-link" href="#view"><img class="icon" src="assets/miban-icon.png" alt="" width="96" height="96"><h3>MIBAN VIEW</h3></a>
+        <a class="app card app-link" href="#blockmate"><img class="icon" src="assets/blockmate-icon.png" alt="" width="96" height="96"><h3>MIBAN BLOCKMATE</h3></a>
       </div>
       <section class="guide" id="view">
-        <p class="small">질문을 누르면 답이 열립니다.</p>
-      <h2>미반 뷰</h2>
+        <p><a class="back" href="install.html">문제 해결 목록으로</a></p>
+        <div class="sheet">
+        <div class="card cover" data-app="miban-view"><img class="icon" src="assets/miban-icon.png" alt="" width="96" height="96"><h2 class="cover-name">MIBAN VIEW</h2></div>
+<div class="sheet-body">
+        <p class="small">질문을 누르면 답이 열려요.</p>
       <div class="faq">
         <details name="faq">
           <summary>"Windows의 PC 보호" 파란 창이 떠요</summary>
-          <p>아직 개발자 서명이 없는 프로그램이라서 나오는 안내입니다.</p>
+          <p>아직 개발자 서명이 없는 프로그램이라서 나오는 안내예요.</p>
           <ol>
-            <li>파란 창에서 <b>[추가 정보]</b>를 누릅니다.</li>
-            <li>아래에 나타나는 <b>[실행]</b>을 누릅니다.</li>
+            <li>파란 창에서 <b>[추가 정보]</b>를 눌러요.</li>
+            <li>아래에 나타나는 <b>[실행]</b>을 눌러요.</li>
           </ol>
           <p>이 사이트에서 직접 받은 파일일 때만 실행하세요.</p>
         </details>
         <details name="faq">
           <summary>브라우저가 다운로드를 막아요</summary>
           <ol>
-            <li>키보드에서 <b>Ctrl + J</b>를 눌러 다운로드 목록을 엽니다.</li>
-            <li>막힌 파일의 <b>[…]</b> 메뉴를 누릅니다.</li>
-            <li><b>[유지]</b>를 고릅니다.</li>
+            <li>키보드에서 <b>Ctrl + J</b>를 눌러 다운로드 목록을 열어요.</li>
+            <li>막힌 파일의 <b>[…]</b> 메뉴를 눌러요.</li>
+            <li><b>[유지]</b>를 골라요.</li>
           </ol>
           <p>브라우저마다 이름이 조금 다를 수 있어요. 이 사이트에서 직접 받은 파일일 때만 그렇게 하세요.</p>
         </details>
         <details name="faq">
           <summary>관리자 권한이 필요한가요?</summary>
-          <p>아니요. 미반 뷰는 관리자 권한 없이 설치됩니다.</p>
+          <p>아니요. 미반 뷰는 관리자 권한 없이 설치돼요.</p>
         </details>
         <details name="faq">
           <summary>설치 암호를 물어요</summary>
           <ol>
-            <li><a href="contact.html">문의 페이지</a>의 디스코드에서 설치 암호를 확인합니다.</li>
-            <li><b>Caps Lock</b>이 꺼져 있는지, <b>한/영</b> 상태가 맞는지 보고 입력합니다.</li>
-            <li>복사해 붙였다면 앞뒤에 빈칸이 들어가지 않았는지 확인합니다.</li>
+            <li><a href="contact.html">문의 페이지</a>의 디스코드에서 설치 암호를 확인해요.</li>
+            <li><b>Caps Lock</b>이 꺼져 있는지, <b>한/영</b> 상태가 맞는지 보고 입력해요.</li>
+            <li>복사해 붙였다면 앞뒤에 빈칸이 들어가지 않았는지 확인해요.</li>
           </ol>
         </details>
         <details name="faq">
           <summary>설치했는데 앱이 안 켜져요</summary>
           <p>설치가 끝나도 미반 뷰는 저절로 켜지지 않아요.</p>
           <ol>
-            <li>바탕화면의 <b>MIBAN VIEW</b> 바로가기를 두 번 누릅니다.</li>
-            <li>새 버전을 덮어 설치한 뒤에도 같은 방법으로 다시 켭니다.</li>
+            <li>바탕화면의 <b>MIBAN VIEW</b> 바로가기를 두 번 눌러요.</li>
+            <li>새 버전을 덮어 설치한 뒤에도 같은 방법으로 다시 켜요.</li>
           </ol>
         </details>
         <details name="faq">
           <summary>"읽기 전용으로 시작했습니다"라고 나와요</summary>
-          <p>Windows 보안의 <b>제어된 폴더 액세스</b>(랜섬웨어 방지 기능)가 저장을 막고 있을 수 있어요. 기능은 켜 둔 채 <b>미반 뷰만 허용</b>하면 됩니다.</p>
+          <p>Windows 보안의 <b>제어된 폴더 액세스</b>(랜섬웨어 방지 기능)가 저장을 막고 있을 수 있어요. 기능은 켜 둔 채 <b>미반 뷰만 허용</b>하면 돼요.</p>
           <ol>
-            <li>미반 뷰를 완전히 끕니다.</li>
-            <li>시작 메뉴에서 <b>Windows 보안</b>을 검색해 엽니다.</li>
-            <li><b>바이러스 및 위협 방지</b> → 아래쪽 <b>랜섬웨어 방지 관리</b>를 누릅니다.</li>
-            <li><b>제어된 폴더 액세스를 통해 앱 허용</b>을 누릅니다. 확인 창이 뜨면 <b>[예]</b>를 누릅니다.</li>
-            <li><b>허용된 앱 추가</b> → <b>최근에 차단된 앱</b>에서 <b>MIBAN VIEW.exe</b>를 찾아 추가합니다.</li>
-            <li>미반 뷰를 다시 켭니다.</li>
+            <li>미반 뷰를 완전히 꺼요.</li>
+            <li>시작 메뉴에서 <b>Windows 보안</b>을 검색해 열어요.</li>
+            <li><b>바이러스 및 위협 방지</b> → 아래쪽 <b>랜섬웨어 방지 관리</b>를 눌러요.</li>
+            <li><b>제어된 폴더 액세스를 통해 앱 허용</b>을 눌러요. 확인 창이 뜨면 <b>[예]</b>를 눌러요.</li>
+            <li><b>허용된 앱 추가</b> → <b>최근에 차단된 앱</b>에서 <b>MIBAN VIEW.exe</b>를 찾아 추가해요.</li>
+            <li>미반 뷰를 다시 켜요.</li>
           </ol>
           <p>이 사이트에서 받은 미반 뷰만 허용하세요. 목록에 없거나 회사·학교 PC라서 바꿀 수 없거나, 그래도 같은 안내가 나오면 안내창에 나온 위치와 이유를 <a href="contact.html">알려 주세요</a>.</p>
         </details>
         <details name="faq">
           <summary>그래도 안 돼요</summary>
           <ol>
-            <li>PC를 다시 시작한 뒤 미반 뷰를 켜 봅니다.</li>
-            <li>미반 뷰를 <b>제거하지 말고</b> 설치 파일을 그대로 덮어 설치합니다.</li>
-            <li>그래도 같으면 앱의 <b>설정 &gt; 데이터 &gt; 기록 모아 저장</b>을 누릅니다. 바탕화면에 기록 파일이 생깁니다.</li>
+            <li>PC를 다시 시작한 뒤 미반 뷰를 켜 봐요.</li>
+            <li>미반 뷰를 <b>제거하지 말고</b> 설치 파일을 그대로 덮어 설치해요.</li>
+            <li>그래도 같으면 앱의 <b>설정 &gt; 데이터 &gt; 기록 모아 저장</b>을 눌러요. 바탕화면에 기록 파일이 생겨요.</li>
             <li>내용을 확인한 뒤, 무엇을 하다가 그랬는지 한두 줄과 함께 <a href="contact.html">보내 주세요</a>.</li>
           </ol>
         </details>
       </div>
+</div>
+</div>
       </section>
       <section class="guide" id="blockmate">
-        <p class="small">질문을 누르면 답이 열립니다.</p>
-      <h2>미반 블록메이트</h2>
+        <p><a class="back" href="install.html">문제 해결 목록으로</a></p>
+        <div class="sheet">
+        <div class="card cover" data-app="miban-blockmate"><img class="icon" src="assets/blockmate-icon.png" alt="" width="96" height="96"><h2 class="cover-name">MIBAN BLOCKMATE</h2></div>
+<div class="sheet-body">
+        <p class="small">질문을 누르면 답이 열려요.</p>
       <div class="faq">
         <details name="faq">
           <summary>파란 창이 뜨거나 트레이 아이콘이 없어요</summary>
           <ol>
-            <li>압축을 푼 <b>폴더째</b> 둡니다. 실행 파일만 따로 옮기지 마세요.</li>
-            <li>"Windows의 PC 보호" 창이 뜨면 <b>[추가 정보]</b> → <b>[실행]</b>을 누릅니다.</li>
+            <li>압축을 푼 <b>폴더째</b> 둬요. 실행 파일만 따로 옮기지 마세요.</li>
+            <li>"Windows의 PC 보호" 창이 뜨면 <b>[추가 정보]</b> → <b>[실행]</b>을 눌러요.</li>
           </ol>
           <p>직접 전달받은 파일일 때만 실행하세요.</p>
         </details>
@@ -115,38 +123,40 @@
           <summary>눌러도 아무것도 안 켜져요</summary>
           <p>화면을 그리는 Windows 부품(WebView2)이 없을 수 있어요.</p>
           <ol>
-            <li>압축을 푼 폴더에서 <b>읽어주세요.txt</b>를 엽니다.</li>
-            <li><b>[3] 안 켜지나요?</b>에 적힌 대로 WebView2를 설치합니다.</li>
-            <li>블록메이트를 다시 켭니다.</li>
+            <li>압축을 푼 폴더에서 <b>읽어주세요.txt</b>를 열어요.</li>
+            <li><b>[3] 안 켜지나요?</b>에 적힌 대로 WebView2를 설치해요.</li>
+            <li>블록메이트를 다시 켜요.</li>
           </ol>
         </details>
         <details name="faq">
           <summary>방송 화면에 검게 나오거나 안 잡혀요</summary>
           <ol>
-            <li>방송 프로그램에서 <b>게임 캡처가 아닌 창 캡처</b>를 고릅니다.</li>
-            <li>창 캡처의 캡처 방식을 <b>"Windows 10(1903 이상)"</b>으로 바꿉니다.</li>
-            <li>그래도 안 나오면 블록메이트의 <b>환경설정 &gt; 일반</b>에서 <b>작업 표시줄에 표시</b>를 켭니다.</li>
+            <li>방송 프로그램에서 <b>게임 캡처가 아닌 창 캡처</b>를 골라요.</li>
+            <li>창 캡처의 캡처 방식을 <b>"Windows 10(1903 이상)"</b>으로 바꿔요.</li>
+            <li>그래도 안 나오면 블록메이트의 <b>환경설정 &gt; 일반</b>에서 <b>작업 표시줄에 표시</b>를 켜요.</li>
           </ol>
         </details>
         <details name="faq">
           <summary>게임이나 방송 프로그램을 쓰면 캐릭터가 멈춰요</summary>
           <p>앞에 있는 프로그램이 관리자 권한으로 켜져 있으면 키보드·마우스 입력이 전달되지 않아요.</p>
           <ol>
-            <li>방송 프로그램을 <b>관리자 권한 없이</b> 다시 켭니다.</li>
-            <li>관리자 권한이 꼭 필요한 게임이라면, 블록메이트의 <b>정보</b> 탭에서 "게임이나 송출 프로그램에서 캐릭터가 멈춰요" 항목의 안내를 따릅니다.</li>
+            <li>방송 프로그램을 <b>관리자 권한 없이</b> 다시 켜요.</li>
+            <li>관리자 권한이 꼭 필요한 게임이라면, 블록메이트의 <b>정보</b> 탭에서 "게임이나 송출 프로그램에서 캐릭터가 멈춰요" 항목의 안내를 따라요.</li>
           </ol>
         </details>
         <details name="faq">
           <summary>전체화면 게임에서 캐릭터가 안 보여요</summary>
-          <p>내 화면에서만 안 보이고 방송에는 그대로 나갑니다.</p>
+          <p>내 화면에서만 안 보이고 방송에는 그대로 나가요.</p>
           <ol>
-            <li>게임의 화면 설정을 엽니다.</li>
-            <li>전체화면 대신 <b>테두리 없는 창</b>을 고릅니다.</li>
+            <li>게임의 화면 설정을 열어요.</li>
+            <li>전체화면 대신 <b>테두리 없는 창</b>을 골라요.</li>
           </ol>
         </details>
       </div>
+</div>
+</div>
       </section>
-      <p class="small">Windows용 프로그램입니다. 휴대폰이나 맥에서는 설치할 수 없어요.</p>
+      <p class="small">“Windows 전용 · 11 권장”</p>
     </section>
   </main>
 
