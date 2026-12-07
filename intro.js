@@ -28,8 +28,8 @@
     [1, 2, 3].forEach((n, i) => go(q(".dream .feather" + n),
       [{ opacity: 0, translate: "0 -28px", rotate: "12deg" }, { opacity: 0.65, translate: "0 0", rotate: "-5deg", offset: 0.5 }, { rotate: "2.5deg", offset: 0.75 }, { rotate: "0deg" }],
       2000 + i * 180, 1400, { easing: "ease-in-out" }));
-    // 7) 벚꽃: 돌며 핌
-    [1, 2, 3].forEach((n, i) => go(q(".dream .flower" + n), [{ opacity: 0, scale: "0", rotate: "-90deg" }, { scale: "1.12", offset: 0.75 }, {}], 2100 + i * 220, 800));
+    // 7) 벚꽃: 제자리에서 은은하게 핌
+    [1, 2, 3].forEach((n, i) => go(q(".dream .flower" + n), [{ opacity: 0, scale: "0.92" }, {}], 2100 + i * 350, 1800, { easing: "ease-in-out" }));
     // 8) 구름, 빛, 바닥
     go(q(".dream .cloud"), [{ opacity: 0, translate: "-60px 0" }, {}], 1700, 1400);
     go(q(".dream .light"), [hidden, {}], 2900, 700);

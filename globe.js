@@ -69,6 +69,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   // 흩날리는 벚꽃잎: 자리·속도는 번호로 정해 매번 같은 흐름
   const frac = (v) => v - Math.floor(v);
   function petals(ms) {
+    const bloom = Math.min(1, (performance.now() - gathered) / 4000); // 홈 등장 직후에는 4초에 걸쳐 스며든다
     const s = ms / 1000, count = w < 720 ? 9 : 18;
     g.fillStyle = "#f3c1d3";
     for (let i = 0; i < count; i++) {
@@ -77,7 +78,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
       const x = frac(b * 7.3 + i / count) * (w + 200) - 60 - p * 140 + Math.sin(s * (0.6 + a) + i) * 28;
       const y = p * (h + 40) - 20;
       g.save();
-      g.globalAlpha = 0.3 + 0.3 * a;
+      g.globalAlpha = (0.3 + 0.3 * a) * bloom;
       g.translate(x, y);
       g.rotate(s * (0.3 + b) + i);
       g.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(s * (0.8 + a) + i))); // 뒤집히며 떨어지는 느낌
@@ -159,12 +160,12 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   }
 
   // 등장 장면: 펼쳐진 나선 은하가 돌면서 지구본 자리로 모인다. window.gatherStars를 부를 때만 쓴다.
-  let gather = null; // { start, duration }
+  let gather = null, gathered = -Infinity; // { start, duration }, 다 모인 시각
   window.gatherStars = (delay, duration) => { gather = { start: performance.now() + delay, duration }; };
   const progress = () => {
     if (!gather) return 1;
     const t = Math.min(1, Math.max(0, (performance.now() - gather.start) / gather.duration));
-    if (t === 1) gather = null;
+    if (t === 1) { gather = null; gathered = performance.now(); }
     return t * t * (3 - 2 * t);
   };
   // 번호(seed)마다 정해지는 은하 속 자리: 나선팔 3개를 비스듬히 눕힌 모양
