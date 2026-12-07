@@ -92,7 +92,6 @@ h1, h2, h3, .hero h1 { font-family: var(--serif); letter-spacing: .02em; }
 #help { max-width: none; }
 
 /* 고운바탕 (OFL, assets/fonts/OFL.txt). 본문까지 같은 글꼴 */
-@font-face { font-family: "Gowun Batang"; src: url(assets/fonts/GowunBatang-Regular.ttf) format("truetype"); font-display: swap; }
 body, .btn, .meta, .note { font-family: var(--serif); }
 h1, h2, h3, .brand, summary, b { font-synthesis: weight; }
 .brand svg, .brand:hover svg { width: 26px; height: 26px; }
