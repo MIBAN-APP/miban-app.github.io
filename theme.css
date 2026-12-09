@@ -69,7 +69,7 @@ h1, h2, h3, .hero h1 { font-family: var(--serif); letter-spacing: .02em; }
 
 /* 상세 화면 틀·그림·버튼 */
 #app-detail .app { border: 34px solid transparent; border-image: var(--frame) / 34px stretch; border-radius: 0; outline: 0; padding: 12px clamp(2px, 3vw, 30px); background-clip: border-box; }
-.shots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.shots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 700px; margin-left: auto; margin-right: auto; }
 .shots > :nth-child(n+4) { display: none; }
 .shots img { aspect-ratio: 3 / 4; border: 14px solid transparent; border-image: var(--frame) / 14px stretch; border-radius: 0; padding: 0; background: rgb(236 228 210 / .06); }
 .btn, .btn:hover { border: 10px solid transparent; border-image: var(--frame) / 10px stretch; border-radius: 0; padding: 0 14px; font-size: .9rem; line-height: 1.5; }
