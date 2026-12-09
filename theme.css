@@ -62,6 +62,7 @@ h1, h2, h3, .hero h1 { font-family: var(--serif); letter-spacing: .02em; }
 .app.card { min-height: 340px; border: 30px solid transparent; border-image: var(--frame) / 30px stretch; border-radius: 0; padding: 0; transition: translate .3s;
   background: repeating-linear-gradient(45deg, rgb(255 255 255 / .018) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgb(0 0 0 / .12) 0 1px, transparent 1px 3px), var(--cloth, #172c40); background-origin: border-box; background-clip: border-box; }
 .app.card:nth-child(even) { --cloth: #3b1f27; }
+.app.card[data-app="miban-tool"], .cover[data-app="miban-tool"] { --cloth: #1f3a30; }
 .app.card .icon { width: 84px; height: 84px; padding: 5px; border: 1px solid var(--gold); outline: 1px solid var(--line); outline-offset: 4px; }
 .app.card:hover { translate: 0 -8px; }
 .more { border: 0; }

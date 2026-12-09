@@ -145,6 +145,7 @@ function renderList(apps, container) {
   container.replaceChildren();
   for (const app of apps) {
     const link = el("a", "app card app-link");
+    link.dataset.app = app.id;
     link.href = "app.html?id=" + encodeURIComponent(app.id);
     link.append(appIcon(app), el("h3", "", app.name));
     if (isNew(app)) { link.classList.add("updated"); link.setAttribute("aria-label", app.name + ", 업데이트됨"); } // 이름이 빛난다
