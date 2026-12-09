@@ -74,6 +74,7 @@ function renderApps(apps, container) {
     const action = el("div", "app-action");
     const btn = el("a", "btn", "다운로드");
 if (app.byContact) { btn.href = "contact.html"; btn.textContent = "문의하기"; } // 받는 대신 문의해서 만드는 앱
+    else if (/^[a-z0-9-]+([/][a-z0-9._-]+)*$/i.test(app.open || "") && !app.open.includes("..")) { btn.href = app.open; btn.textContent = "열기"; } // 설치 없이 이 사이트 안에서 바로 쓰는 도구
     else setLink(btn, app.download, "다운로드");
     action.append(btn);
     if (app.note) action.append(el("p", "note", app.note));
@@ -169,7 +170,8 @@ if (box) {
       document.title = app.name + " - MIBAN APP";
       renderApps([app], detailBox);
       const help = document.getElementById("help-link");
-      if (help) help.href = "install.html#" + app.id.replace("miban-", ""); // install.html의 .guide id
+      if (help && app.open) help.parentElement.hidden = true; // 설치하지 않는 도구는 설치 안내가 필요 없다
+      else if (help) help.href = "install.html#" + app.id.replace("miban-", ""); // install.html의 .guide id
     })
     .catch(() => showMessage(box, "앱 정보를 불러오지 못했어요. 새로고침해 보세요."));
 }
