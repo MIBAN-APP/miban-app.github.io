@@ -45,6 +45,11 @@
     "open": "profile-editor/index.html",
     "version": "1.0",
     "platform": "웹 브라우저 · PC와 휴대폰",
-    "note": "설치 없이 바로 쓸 수 있어요"
+    "note": "설치 없이 바로 쓸 수 있어요",
+    "screenshots": [
+      "assets/miban-tool-profile.webp",
+      "assets/miban-tool-balloon.webp",
+      "assets/miban-tool-options.webp"
+    ]
   }
 ]
