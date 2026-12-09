@@ -172,8 +172,8 @@ const drawFrame = (() => {
       ctx.save(); drawCaption(ctx, a.w, Object.assign({}, st.caption, { anim: 'none', y: st.caption.y * a.h / a.w, h: a.h }), 0, 1); ctx.restore();
     }
     const num = st.number.text;
-    if (num) { // BMJUA(SOOP 글꼴) -> 주아(무료판) -> 맑은 고딕 순서. 글자+테두리 5px 가 영역 안에 다 들어오게 위치를 맞춘다
-      ctx.font = `${T.fontPx}px BMJUA, jua, "Malgun Gothic", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (num) { // 배민 주아(SOOP 글꼴) -> 맑은 고딕 순서. 글자+테두리 5px 가 영역 안에 다 들어오게 위치를 맞춘다
+      ctx.font = `${T.fontPx}px jua, "Malgun Gothic", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
       const { x, y } = draw.numberBox(ctx, target, st);
       ctx.strokeStyle = '#000'; ctx.lineWidth = 10; ctx.strokeText(num, x, y);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.strokeText(num, x, y);
@@ -189,7 +189,7 @@ const drawFrame = (() => {
   // 숫자 상자 (영역 기준 가운데 x,y 와 반폭 hw·반높이 hh). 글자+테두리 5px 가 영역 안에 다 들어오게 맞춘다. 그릴 때와 누른 곳 판단에 같이 쓴다
   draw.numberBox = function (ctx, target, st) {
     const T = (typeof module !== 'undefined' ? require('./limits.js') : LIMITS).balloon[target], a = T.area;
-    ctx.font = `${T.fontPx}px BMJUA, jua, "Malgun Gothic", sans-serif`;
+    ctx.font = `${T.fontPx}px jua, "Malgun Gothic", sans-serif`;
     const hw = ctx.measureText(st.number.text).width / 2 + 5, hh = T.fontPx * 0.5 + 5;
     return { x: Math.max(hw, Math.min(a.w - hw, st.number.x * a.w)), y: Math.max(hh, Math.min(a.h - hh, st.number.y * a.h)), hw, hh };
   };

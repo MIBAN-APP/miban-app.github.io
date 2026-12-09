@@ -1,7 +1,7 @@
 // 자막 글꼴 목록 (file 이 있는 글꼴은 고를 때만 FontFace 로 불러온다)
 const FONTS = [
   { id: 'default', name: '기본', family: '"Malgun Gothic", sans-serif' },
-  { id: 'jua', name: '주아 (둥근)', file: 'fonts/Jua-Regular.woff2' },
+  { id: 'jua', name: '배민 주아 (SOOP 공식 · 둥근)', file: 'fonts/BM-JUA.woff2', official: true },
   { id: 'blackhansans', name: '검은고딕 (굵은 제목)', file: 'fonts/BlackHanSans-Regular.woff2' },
   { id: 'nanumpen', name: '나눔손글씨 펜 (손글씨)', file: 'fonts/NanumPenScript-Regular.woff2' },
   { id: 'gaegu', name: '개구 (귀여운 손글씨)', file: 'fonts/Gaegu-Bold.woff2' },

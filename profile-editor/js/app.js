@@ -174,7 +174,7 @@
   $('actsP').append(txt, capNote(state.caption, SIZE));
   const capStyles = (cap) => pick(CAPTION_STYLES, NAMES.style, () => cap.style, (v) => { cap.style = v; }, capIcon(cap, (id) => ({ style: id })), 'cap', CAPICON);
   const fontRow = (cap) => {
-    const btns = FONTS.map((f) => { const b = opt(f.name, () => { cap.font = f.id; useFont(f.id); changed(true); }, 'font'); b.append(h('img', { src: 'assets/fontprev-' + f.id + '.png', alt: '', width: 54, height: 54 }), h('span', { className: 'lbl' }, FONT_SHORT[f.id] || f.name.split(' (')[0])); return b; });
+    const btns = FONTS.map((f) => { const b = opt(f.name, () => { cap.font = f.id; useFont(f.id); changed(true); }, 'font'); b.append(h('img', { src: 'assets/fontprev-' + f.id + '.png', alt: '', width: 54, height: 54 }), h('span', { className: 'lbl' }, FONT_SHORT[f.id] || f.name.split(' (')[0])); if (f.official) b.append(h('span', { className: 'badge', 'aria-hidden': 'true' }, '공식')); return b; });
     syncers.push(() => btns.forEach((b, i) => {
       const f = FONTS[i], on = cap.font === f.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
       b.classList.toggle('busy', fontState[f.id] === 'loading'); b.setAttribute('aria-busy', fontState[f.id] === 'loading');
@@ -300,23 +300,6 @@
   // ---------- 시그니처 풍선 탭 ----------
   const BL = LIMITS.balloon, bctx = { mobile: $('bmobile').getContext('2d'), pc: $('bpc').getContext('2d') };
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  async function useBmjua(buf) { // SOOP 가이드 글꼴(BM-JUA.ttf)을 'BMJUA' 이름으로 등록
-    const ff = new FontFace('BMJUA', buf); await ff.load(); document.fonts.add(ff); fontState.BMJUA = 'ok'; drawFrame.clearWidths(); changed();
-  }
-  // 불러온 글꼴 파일은 IndexedDB 에 둔다 (localStorage 는 공유 사이트의 5MB 를 갉아먹어서)
-  const idb = (mode, fn) => new Promise((res, rej) => {
-    const o = indexedDB.open('profile-editor', 1);
-    o.onupgradeneeded = () => o.result.createObjectStore('fonts');
-    o.onerror = () => rej(o.error);
-    o.onsuccess = () => { const db = o.result, tx = db.transaction('fonts', mode), r = fn(tx.objectStore('fonts')); tx.oncomplete = () => { db.close(); res(r.result); }; tx.onerror = tx.onabort = () => rej(tx.error); };
-  });
-  let userFontName = '';
-  fontP.BMJUA = (async () => { // 시작할 때 저장해 둔 글꼴을 불러온다. 어떤 오류든 조용히 넘어간다
-    try {
-      const buf = await idb('readonly', (s) => s.get('balloonFont'));
-      if (buf) await useBmjua(buf);
-    } catch (e) { /* 저장소를 못 쓰면(비공개 창 등) 그냥 넘어감 */ }
-  })();
   // 저장 전에 쓸 글꼴이 다 준비될 때까지 기다린다 (안 기다리면 숫자가 맑은 고딕으로 그려진다)
   async function fontsReady(ids) {
     const wait = ids.some((id) => fontState[id] === 'loading'); if (wait) setStatus('글꼴 불러오는 중…');
@@ -333,25 +316,17 @@
     numIn.value = bstate.number.text = v; changed(); saveSoon();
   };
   numIn.onchange = commit;
-  const fontNote = h('p', { className: 'note' }), fontFile = h('input', { type: 'file', accept: '.ttf,.otf', hidden: true });
-  fontFile.onchange = async () => {
-    const f = fontFile.files[0]; fontFile.value = ''; if (!f) return;
-    try {
-      const buf = await f.arrayBuffer(), p = useBmjua(buf); fontP.BMJUA = p.catch(() => {}); await p; userFontName = f.name;
-      idb('readwrite', (s) => s.put(buf, 'balloonFont')).catch(() => { /* 저장 못 해도 이번엔 쓸 수 있음 */ }); changed();
-    } catch (e) { setStatus('글꼴 파일을 읽을 수 없어요. SOOP 가이드의 BM-JUA.ttf 를 골라 주세요.', true); }
-  };
+  const fontNote = h('p', { className: 'note' });
   syncers.push(() => {
-    const ok = fontState.BMJUA === 'ok', jua = fontState.jua === 'ok';
-    fontNote.classList.toggle('warn', !ok && !jua);
-    fontNote.textContent = ok ? `숫자 글꼴: 불러온 글꼴 (${userFontName || '저장해 둔 파일'})` : jua ? '숫자 글꼴: 주아(무료판). SOOP 가이드의 BM-JUA.ttf를 불러오면 가장 정확해요.'
-      : '숫자 글꼴을 불러오는 중이에요. 계속 안 되면 SOOP 가이드 글꼴(BM-JUA)이 아니라서 반려될 수 있어요.';
+    const jua = fontState.jua === 'ok';
+    fontNote.classList.toggle('warn', fontState.jua === 'fail');
+    fontNote.textContent = jua ? '' : fontState.jua === 'fail' ? '숫자 글꼴을 불러오지 못했어요. 새로고침해 주세요.' : '숫자 글꼴을 불러오는 중이에요.';
+    fontNote.hidden = !fontNote.textContent; // 안내할 말이 없으면 줄을 감춘다
     syncSaveB();
   });
-  section('숫자 (1~30000)', true,
-    h('div', { className: 'row' }, h('button', { type: 'button', onclick: () => fontFile.click() }, '글꼴 불러오기'), fontFile),
-    fontNote, h('p', { className: 'note' }, 'BM-JUA.ttf 는 SOOP 가이드 파일 안에 들어 있어요.'),
-    h('p', { className: 'note' }, '숫자는 미리보기에서 끌어 옮겨요. 크기·색·테두리는 SOOP 규격으로 고정이에요.'));
+  host.append(
+    h('p', { className: 'note' }, '숫자는 SOOP 가이드 글꼴(배민 주아체)로 그려지고, 크기·색·테두리는 규격으로 고정돼요.'),
+    fontNote);
   section('이미지', true,
     range('확대', 0.3, 3, 0.01, () => bstate.zoom, (v) => { bstate.zoom = v; }, 'zoom'),
     range('좌우', -1, 1, 0.01, () => bstate.offsetX, (v) => { bstate.offsetX = v; }, 'offset'),
@@ -378,7 +353,7 @@
     const bal = mode === 'balloon';
     document.querySelectorAll('.tab').forEach((b) => { const on = b.dataset.mode === mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
     $('actsP').hidden = bal; $('actsB').hidden = !bal; $('controls').hidden = $('saveBox').hidden = bal; $('controlsB').hidden = $('saveBoxB').hidden = !bal;
-    $('empty').hidden = !!img; $('lock').hidden = !!img; $('lock').textContent = '먼저 이미지나 움짤을 넣어 주세요';
+    $('lock').hidden = !!img; $('lock').textContent = '먼저 이미지나 움짤을 넣어 주세요';
     updateBtns(); $('drop').hidden = !!img; $('view').hidden = $('hint').hidden = bal || !img; $('bview').hidden = $('bhint').hidden = !bal || !img;
   }
   document.querySelectorAll('.tab').forEach((b) => {
@@ -443,7 +418,7 @@
     balloonUrls.forEach((u) => URL.revokeObjectURL(u)); balloonUrls = []; // 지난 저장분은 이번 저장 때 치운다
     out.className = ''; out.textContent = '만드는 중…';
     try {
-      await fontsReady([snap.caption.font, 'jua', 'BMJUA']);
+      await fontsReady([snap.caption.font, 'jua']);
       for (const [target, name] of [['mobile', 'balloon_mobile.png'], ['pc', 'balloon_pc.png']]) {
         const T = BL[target], cv = h('canvas', { width: T.w, height: T.h });
         drawBalloon(cv.getContext('2d', { willReadFrequently: true }), target, bmp, snap);

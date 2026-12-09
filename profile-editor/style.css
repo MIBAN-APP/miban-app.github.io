@@ -129,6 +129,9 @@ input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; p
 .opt.cap .lbl { display: none; }
 .opt img { width: 54px; height: 54px; background: var(--ink); border-radius: 4px; }
 .opt .lbl { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opt { position: relative; }
+/* SOOP 공식 글꼴 표시: 글꼴 그림(가나다) 아래쪽에 얹는다 */
+.opt .badge { position: absolute; left: 50%; top: 43px; transform: translateX(-50%); padding: 0 5px; border-radius: 3px; background: var(--gold); color: var(--ink); font-size: .62rem; line-height: 14px; pointer-events: none; }
 .opt.busy { opacity: .6; }
 .row .opt { min-height: 0; padding: 3px; }
 
