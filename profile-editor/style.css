@@ -60,8 +60,8 @@ main { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 22px
 #drop span { color: var(--dim); font-size: .9rem; }
 #drop:hover, #drop.over { background: #1d3850; }
 
-/* 큰 틀: 위쪽 메뉴 같은 금색 겹선 (모서리 장식 없음) */
-#view, #panel, #bcanvases { border: 3px double var(--line); border-radius: 6px; }
+/* 큰 틀: 연한 금색 한 줄 2px (모서리 장식 없음) */
+#view, #panel, #bcanvases { border: 2px solid var(--line); border-radius: 6px; }
 #view { box-sizing: content-box; width: 300px; height: 300px; background: var(--bg) conic-gradient(var(--check1) 25%, var(--check2) 0 50%, var(--check1) 0 75%, var(--check2) 0) 0 0 / 20px 20px; background-clip: padding-box; touch-action: none; cursor: move; }
 #view.over { filter: brightness(1.45); }
 #preview { display: block; width: 300px; height: 300px; }
