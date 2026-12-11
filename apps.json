@@ -5,9 +5,10 @@
     "tagline": "바탕화면 위에 얹어 쓰는 가벼운 달력 앱",
     "description": "달력, 메모, 오늘 할 일, 폴더 카드를 바탕화면에 올려 두고 써요.\n날짜가 아직 없는 일은 메모에 적어 두었다가\n달력으로 끌어다 놓으면 그날 일정이 돼요.",
     "icon": "assets/miban-icon.webp",
-    "download": "https://github.com/MIBAN-APP/miban-app.github.io/releases/download/view-v0.1.1/MIBAN-VIEW-Setup-0.1.1-win-x64.exe",
-    "version": "0.1.1 베타",
+    "download": "https://github.com/MIBAN-APP/miban-app.github.io/releases/download/view-v0.1.2/MIBAN-VIEW-Setup-0.1.2-win-x64.exe",
+    "version": "0.1.2 베타",
     "changes": [
+      { "version": "0.1.2 베타", "date": "2026-12-11", "items": ["테마를 바꾼 뒤 옛 색이 남던 문제 수정","옮긴 카드에도 테두리 투명도 적용","선택한 날짜 글자를 더 또렷하게","언어를 바꾸면 카드 안내 말풍선도 함께 변경"] },
       { "version": "0.1.1 베타", "date": "2026-12-09", "items": ["메뉴 UI 수정","앱 다시 시작 추가","설정 탭 정렬 수정","어두운 테마 카드 색 수정","설정 창 버튼을 홈페이지 연결로 수정"] }
     ],
     "platform": "Windows 전용 · 11 권장",
