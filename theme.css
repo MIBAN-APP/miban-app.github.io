@@ -206,3 +206,6 @@ footer::before { content: "✦"; display: block; color: var(--gold); }
 /* 이용 조건 링크도 금색 */
 footer a, [aria-labelledby="terms-title"] a { color: var(--gold, #d9bd7a); }
 #soop h3 { white-space: nowrap; }
+/* 문의 카드: 디스코드·SOOP 브랜드 색을 사이트 톤에 섞음 */
+#discord { --cloth: #333a83; }
+#soop { --cloth: #0d4b7e; }
