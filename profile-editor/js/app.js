@@ -169,7 +169,7 @@
     range('개수', 0, 60, 1, () => state.particle.count, (v) => { state.particle.count = v; }, 'count'), ...areaPick(state.particle));
   // 자막이 최소 글자 크기(size 의 0.09)로도 안 들어가면 안내. 글자·글꼴·꾸밈이 바뀔 때만 잰다
   const capNote = (cap, size) => { const e = h('span', { className: 'capnote', hidden: true, textContent: '자막이 길어서 잘려요' }); syncers.push(() => { e.hidden = !TEXT_FX.captionCut(pctx, size, cap); }); return e; };
-  const txt = h('input', { type: 'text', maxLength: 20, placeholder: '미반' });
+  const txt = h('input', { type: 'text', maxLength: 20, placeholder: '예: 미반' });
   txt.setAttribute('aria-label', '자막 글자'); txt.oninput = () => { if (txt.value.length > 20) txt.value = Array.from(txt.value).slice(0, 20).join(''); state.caption.text = txt.value; if (txt.value) useFont(state.caption.font); syncers.forEach((f) => f()); saveSoon(); }; txt.onchange = commit;
   $('actsP').append(txt, capNote(state.caption, SIZE));
   const capStyles = (cap) => pick(CAPTION_STYLES, NAMES.style, () => cap.style, (v) => { cap.style = v; }, capIcon(cap, (id) => ({ style: id })), 'cap', CAPICON);
