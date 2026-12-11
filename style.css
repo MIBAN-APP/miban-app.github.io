@@ -161,3 +161,6 @@ body:not(:has(.hero)) .dream { opacity: .3; }
 .guide:not(:target) { display: none; }
 .guide { scroll-margin-top: 80px; }
 .cards:has(~ #view:target) [href="#view"], .cards:has(~ #blockmate:target) [href="#blockmate"] { border-color: var(--cyan); }
+
+/* 웹 도구(MIBAN TOOL) 안내에서는 Windows 전용 문구를 숨긴다 */
+#help:has(#tool:target) > .small { display: none; }
