@@ -171,8 +171,8 @@ if (box) {
       document.title = app.name + " - MIBAN APP";
       renderApps([app], detailBox);
       const help = document.getElementById("help-link");
-      if (help && app.open) help.parentElement.hidden = true; // 설치하지 않는 도구는 설치 안내가 필요 없다
-      else if (help) help.href = "install.html#" + app.id.replace("miban-", ""); // install.html의 .guide id
+      if (help && app.open) help.parentElement.firstChild.textContent = "잘 안 되나요? "; // 설치하지 않는 도구
+      if (help) help.href = "install.html#" + app.id.replace("miban-", ""); // install.html의 .guide id
     })
     .catch(() => showMessage(box, "앱 정보를 불러오지 못했어요. 새로고침해 보세요."));
 }

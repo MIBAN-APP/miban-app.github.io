@@ -7,6 +7,9 @@
     "icon": "assets/miban-icon.webp",
     "download": "https://github.com/MIBAN-APP/miban-app.github.io/releases/download/view-v0.1.1/MIBAN-VIEW-Setup-0.1.1-win-x64.exe",
     "version": "0.1.1 베타",
+    "changes": [
+      { "version": "0.1.1 베타", "date": "2026-12-09", "items": ["메뉴 모양과 순서를 Windows처럼 바꿨어요","앱 다시 시작을 넣었어요","설정 탭을 세로로 정렬했어요","어두운 테마의 카드 색을 바로잡았어요","설정 창의 디스코드 버튼이 MIBAN APP 홈페이지 버튼으로 바뀌었어요"] }
+    ],
     "platform": "Windows 전용 · 11 권장",
     "note": "설치 암호는 디스코드에서 알려 드려요",
     "video": "assets/miban-view-intro.mp4",
@@ -44,6 +47,9 @@
     "icon": "assets/miban-tool-icon.webp",
     "open": "profile-editor/index.html",
     "version": "1.0",
+    "changes": [
+      { "version": "1.0", "date": "2026-12-09", "items": ["웹에서 바로 쓰는 프로필 편집기를 열었어요","풍선 숫자를 SOOP 가이드 글꼴(배민 주아)로 그려요"] }
+    ],
     "platform": "웹 브라우저 · PC와 휴대폰",
     "note": "설치 없이 바로 쓸 수 있어요",
     "screenshots": [
