@@ -455,10 +455,8 @@
     $('actsP').hidden = !pro; $('actsB').hidden = !bal; $('actsN').hidden = !ban; $('controls').hidden = $('saveBox').hidden = !pro; $('controlsB').hidden = $('saveBoxB').hidden = !bal; $('controlsN').hidden = $('saveBoxN').hidden = !ban;
     $('lock').hidden = !!img; $('lock').textContent = '먼저 이미지나 움짤을 넣어 주세요';
     updateBtns(); $('drop').hidden = !!img; $('view').hidden = $('hint').hidden = !pro || !img; $('bview').hidden = !bal; $('bhint').hidden = !bal || !img; $('nview').hidden = !ban; $('nhint').hidden = !ban || !img;
-    // 이미지를 넣기 전: 풍선·배너는 빈 틀을 보여 주고(누르면 파일 고르기), 설정은 흐리게 잠근다
-    if (!pro) $('drop').hidden = true;
-    $('stage').classList.toggle('noimg', !img); $('needImg').hidden = !!img; $('pick').textContent = img ? '이미지 바꾸기' : '이미지 넣기';
-    for (const id of ['controls', 'controlsB', 'controlsN']) { $(id).inert = !img; $(id).classList.toggle('off', !img); }
+    if (!pro) $('drop').hidden = true; // 풍선·배너는 결과 모양의 빈 틀을 대신 보여 준다
+    $('stage').classList.toggle('noimg', !img); // 위쪽 버튼은 늘 보이고 눌린다. 고른 값은 이미지를 넣으면 그대로 적용된다
   }
   document.querySelectorAll('.tab').forEach((b) => {
     b.onclick = () => { if (saving) { setStatus('저장 중이라 탭을 바꿀 수 없어요. 끝나면 바꿀 수 있어요.', true); return; } const ae = document.activeElement; if (commitTimer || (ae && ae.matches && ae.matches('input[type=text]'))) commit(); mode = b.dataset.mode; if (mode === 'balloon' && fontState.jua !== 'fail') useFont('jua'); layout(); changed(); };
@@ -626,5 +624,12 @@
     if (e.target.matches && e.target.matches('input[type=text],textarea')) return; // 글자 입력 중엔 브라우저 기본 되돌리기를 살린다
     e.preventDefault(); go(k === 'y' || e.shiftKey ? 1 : -1);
   });
+  // PC 화면에서는 미리보기 칸에 스크롤이 생기지 않게, 넘치는 만큼 미리보기를 줄인다 (끌기 좌표는 getBoundingClientRect 라 그대로 맞는다)
+  const stageMain = $('stageMain'), fit = () => {
+    const els = ['view', 'drop', 'bview', 'nview'].map($); els.forEach((e) => { e.style.zoom = ''; });
+    const el = els.find((e) => e.offsetHeight), over = stageMain.scrollHeight - stageMain.clientHeight;
+    if (el && over > 0 && matchMedia('(min-width: 721px)').matches) el.style.zoom = Math.max(0.5, (el.offsetHeight - over - 2) / el.offsetHeight);
+  };
+  const ro = new ResizeObserver(() => requestAnimationFrame(fit)); [stageMain, ...stageMain.children].forEach((e) => ro.observe(e));
   window.addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
 })();

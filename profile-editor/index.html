@@ -38,25 +38,22 @@
 <main>
   <section id="stage">
    <div id="stageMain">
-    <div id="drop" role="button" tabindex="0" aria-label="이미지나 움짤 고르기">
-      <strong>이미지나 움짤을 끌어다 놓으세요</strong>
-      <span>또는 여기를 눌러 파일 고르기</span>
-    </div>
+    <div id="drop" role="button" tabindex="0" aria-label="이미지나 움짤 고르기"><strong>이미지나 움짤을 끌어다 놓으세요</strong><span>또는 빈 칸을 눌러 파일 고르기</span></div>
     <div id="view" hidden><canvas id="preview" width="420" height="420" aria-label="프로필 미리보기"></canvas></div>
     <div id="bview" hidden>
       <div id="bbg" role="group" aria-label="미리보기 배경">
-        <button type="button" data-bg="checker" class="on">바둑판</button><button type="button" data-bg="dark">어두운 화면</button>
+        <button type="button" data-bg="checker" class="on">투명 배경</button><button type="button" data-bg="dark">어두운 배경</button>
       </div>
       <div id="bcanvases" class="checker">
-        <figure><div class="bwrap"><canvas id="bmobile" width="293" height="248" aria-label="모바일 풍선 미리보기"></canvas><i id="band">위 84px 는 비워 두는 곳 (저장 땐 안 보여요)</i></div><figcaption>모바일 293×248</figcaption></figure>
-        <figure><canvas id="bpc" width="195" height="145" aria-label="PC 풍선 미리보기"></canvas><figcaption>PC 195×145</figcaption></figure>
+        <figure><div class="bwrap"><canvas id="bmobile" width="293" height="248" aria-label="모바일 풍선 미리보기"></canvas><div class="boxText" aria-hidden="true"><strong>이미지나 움짤을 끌어다 놓으세요</strong><span>또는 빈 칸을 눌러 파일 고르기</span></div><i id="band">위 84px 는 비워 두는 곳 (저장 땐 안 보여요)</i></div><figcaption>모바일 293×248</figcaption></figure>
+        <figure><div class="bwrap"><canvas id="bpc" width="195" height="145" aria-label="PC 풍선 미리보기"></canvas><div class="boxText" aria-hidden="true"><strong>이미지나 움짤을 끌어다 놓으세요</strong><span>또는 빈 칸을 눌러 파일 고르기</span></div></div><figcaption>PC 195×145</figcaption></figure>
       </div>
     </div>
     <div id="nview" hidden>
       <div id="nsizes" role="group" aria-label="배너 크기">
-        <button type="button" data-size="bottom">하단 720×150</button><button type="button" data-size="float">플로팅 80×209</button>
+        <button type="button" data-size="bottom">하단 배너 720×150</button><button type="button" data-size="float">플로팅 배너 80×209</button>
       </div>
-      <canvas id="banner" width="720" height="150" aria-label="배너 미리보기"></canvas>
+      <div class="bwrap"><canvas id="banner" width="720" height="150" aria-label="배너 미리보기"></canvas><div class="boxText" aria-hidden="true"><strong>이미지나 움짤을 끌어다 놓으세요</strong><span>또는 빈 칸을 눌러 파일 고르기</span></div></div>
     </div>
     <p id="status" role="status" aria-live="polite"></p>
     <p id="decNote" class="note" hidden>움직이는 GIF는 크롬·엣지에서 읽을 수 있어요. 지금은 첫 장면만 써요.</p>
@@ -67,8 +64,9 @@
         <span id="actsP"></span>
       <span id="actsB" hidden></span>
       <span id="actsN" hidden></span>
-      <span id="histRow"><span id="histPair"><button id="undo" type="button" disabled>되돌리기</button><button id="redo" type="button" disabled>다시하기</button></span><button id="resetAll" type="button">설정 초기화</button></span>
+      <span id="histRow"><span id="histPair"><button id="undo" type="button" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg>되돌리기</button><button id="redo" type="button" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg>다시하기</button></span><button id="resetAll" type="button">설정 초기화</button></span>
     </div>
+    <p id="histNote">방금 바꾼 설정을 앞뒤로 오갈 수 있어요</p>
     <div id="saveBox">
       <progress id="progress" value="0" max="1" hidden aria-label="저장 진행률"></progress>
       <p id="saveText" hidden></p>
@@ -98,7 +96,6 @@
   </section>
   <aside id="panel">
     <input type="file" id="file" accept="image/*" hidden>
-    <p id="needImg" class="note">이미지를 넣으면 설정이 켜져요. 왼쪽(휴대폰은 위) 칸을 누르거나 파일을 끌어다 놓으세요.</p>
     <div id="controls"></div>
     <div id="controlsB" hidden></div>
     <div id="controlsN" hidden></div>

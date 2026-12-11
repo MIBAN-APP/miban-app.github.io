@@ -2,7 +2,7 @@
 @font-face { font-family: "Gowun Batang"; src: url(fonts/GowunBatang-ui.woff2) format("woff2"); font-display: swap; }
 :root {
   --bg: #0b0f17; --text: #ece4d2; --dim: #a9a7ae; --gold: #d9bd7a; --sakura: #d49cb0;
-  --line: rgb(217 189 122 / .28);
+  --line: rgb(217 189 122 / .28); --edge: rgb(217 189 122 / .5);
   --serif: "Constantia", "Gowun Batang", "Noto Serif KR", "AppleMyungjo", "Batang", serif;
   --cloth: #172c40; --paper: rgb(14 18 29 / .92); --ink: #0e1722; --warn: #ff9d8f; --title: #fbf1d8;
   --check1: #2a303c; --check2: #1d222c;
@@ -48,16 +48,22 @@ main { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 22px
 .hintline { position: relative; display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0; font-size: .85rem; color: var(--dim); text-align: center; }
 .help > summary { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; margin: 0; border: 1px solid var(--line); border-radius: 4px; list-style: none; cursor: pointer; color: var(--gold); font-size: .8rem; line-height: 1; }
 .help > summary::-webkit-details-marker { display: none; }
-.help > summary:hover, .help[open] > summary { border-color: var(--gold); background: rgb(217 189 122 / .1); }
-.help .tip { position: absolute; left: 0; right: 0; top: calc(100% + 10px); z-index: 5; padding: 10px 14px; border: 1px solid var(--gold); border-radius: 6px; background: var(--bg); color: var(--text); font-size: .88rem; line-height: 1.5; text-align: left; }
+.help > summary:hover, .help[open] > summary { border-color: var(--edge); background: rgb(217 189 122 / .1); }
+.help .tip { position: absolute; left: 0; right: 0; top: calc(100% + 10px); z-index: 5; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 6px; background: var(--bg); color: var(--text); font-size: .88rem; line-height: 1.5; text-align: left; }
 .note { margin: 0; font-size: .85rem; color: var(--sakura); }
 .lock, .soop { margin: 0; font-size: .82rem; color: var(--dim); text-align: center; }
 .capnote, .note.warn, #status.warn, #saveTextB.warn, #saveText.warn { color: var(--warn); }
 
 /* 올리는 곳 */
-#drop { width: 100%; max-width: 460px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 3px double var(--gold); border-radius: 6px; background: var(--cloth); color: var(--title); cursor: pointer; text-align: center; }
-#drop strong { font-size: 1.25rem; font-weight: 400; }
-#drop span { color: var(--dim); font-size: .9rem; }
+#drop { width: 100%; max-width: 460px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 2px dashed var(--edge); border-radius: 6px; background: var(--cloth); color: var(--title); cursor: pointer; text-align: center; }
+#drop strong { font-size: 1.1rem; font-weight: 400; }
+#drop span { color: var(--dim); font-size: .85rem; }
+/* 풍선·배너 빈 칸 안의 안내 글 (눌러도 아래 칸이 눌린다) */
+#nview .bwrap { max-width: 100%; }
+.boxText { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; overflow: hidden; text-align: center; color: var(--title); line-height: 1.35; pointer-events: none; }
+.noimg .boxText { display: flex; }
+.boxText strong { font-size: .9rem; font-weight: 400; }
+.boxText span { color: var(--dim); font-size: .75rem; }
 #drop:hover, #drop.over { background: #1d3850; }
 
 /* 큰 틀: 위쪽 메뉴 같은 금색 겹선 (모서리 장식 없음) */
@@ -71,9 +77,9 @@ main { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 22px
 
 /* 버튼: 금색 겹선 틀 (미반 웹 .btn) */
 button { border: 1px solid var(--line); border-radius: 6px; background: transparent; cursor: pointer; }
-button:hover { border-color: var(--gold); background: rgb(217 189 122 / .1); }
+button:hover { border-color: var(--edge); background: rgb(217 189 122 / .1); }
 .row button, #bbg button { min-height: 40px; padding: 4px 16px; }
-#pick, #save, #saveB, #saveN { min-height: 52px; padding: 0 20px; border: 1px solid var(--gold); border-radius: 6px; background: transparent; color: var(--title); font-size: 1.05rem; }
+#pick, #save, #saveB, #saveN { min-height: 52px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 6px; background: transparent; color: var(--title); font-size: 1.05rem; }
 #pick { flex: none; min-height: 48px; padding: 0 12px; font-size: .95rem; }
 #histRow { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 #histPair { display: flex; gap: 6px; }
@@ -112,21 +118,21 @@ label.row, .row:has(> .posgrid) { display: grid; grid-template-columns: 5.5em mi
 .posgrid { display: grid; grid-template-columns: repeat(3, 30px); gap: 4px; }
 .row .pos { width: 30px; height: 30px; min-height: 0; padding: 0; border: 2px solid var(--line); border-radius: 4px; background: var(--ink); cursor: pointer; }
 .row .pos::after { content: ""; display: block; width: 6px; height: 6px; margin: auto; border-radius: 50%; background: var(--dim); opacity: .6; }
-.row .pos.on { border-color: var(--gold); background: rgb(217 189 122 / .18); }
+.row .pos.on { border-color: var(--edge); background: rgb(217 189 122 / .18); }
 .row .pos.on::after { background: var(--gold); opacity: 1; box-shadow: 0 0 0 2px rgb(217 189 122 / .35); }
 .row .pos:focus-visible { outline: 2px solid var(--title); outline-offset: 2px; }
 @media (pointer: coarse), (max-width: 720px) { .posgrid { grid-template-columns: repeat(3, 40px); } .row .pos { width: 40px; height: 40px; } .row > .lbl0 { line-height: 40px; } }
-.row input[type=color] { justify-self: start; width: 36px; height: 28px; padding: 3px; border: 1px solid var(--gold); border-radius: 4px; background: var(--ink); cursor: pointer; }
+.row input[type=color] { justify-self: start; width: 36px; height: 28px; padding: 3px; border: 1px solid var(--edge); border-radius: 4px; background: var(--ink); cursor: pointer; }
 input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
 input[type=color]::-webkit-color-swatch { border: 0; border-radius: 2px; }
 input[type=text] { min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--ink); color: var(--text); }
 input::placeholder { color: var(--dim); opacity: 1; }
-input[type=text]:focus { border-color: var(--gold); }
+input[type=text]:focus { border-color: var(--edge); }
 .row input[type=text] { flex: 1; }
-input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; padding: 0 14px; border: 1px solid var(--gold); border-radius: 6px; background: var(--ink); color: var(--text); font-family: inherit; cursor: pointer; }
+input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 6px; background: var(--ink); color: var(--text); font-family: inherit; cursor: pointer; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .opt { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; flex: none; width: 68px; height: 88px; padding: 3px; border: 2px solid var(--line); border-radius: 6px; background: rgb(14 18 29 / .6); cursor: pointer; font-size: .78rem; line-height: 1.25; }
-.opt.on, .opt[aria-pressed="true"] { border-color: var(--gold); background: rgb(217 189 122 / .14); color: var(--title); }
+.opt.on, .opt[aria-pressed="true"] { border-color: var(--edge); background: rgb(217 189 122 / .14); color: var(--title); }
 .opt canvas { width: 54px; height: 54px; background: var(--ink); border-radius: 4px; }
 .opt.cap canvas { width: 58px; height: 78px; }
 .opt.cap .lbl { display: none; }
@@ -141,7 +147,7 @@ input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; p
 #bview { display: flex; flex-direction: column; gap: 8px; align-items: center; max-width: 100%; }
 #bbg { display: flex; gap: 6px; }
 #bbg button { padding: 4px 14px; font-size: .88rem; }
-#bbg button.on { color: var(--title); border-color: var(--gold); background: rgb(217 189 122 / .14); }
+#bbg button.on { color: var(--title); border-color: var(--edge); background: rgb(217 189 122 / .14); }
 #bcanvases { max-width: 100%; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: center; padding: 12px; background-color: var(--bg); }
 #bcanvases.checker { background-image: conic-gradient(var(--check1) 25%, var(--check2) 0 50%, var(--check1) 0 75%, var(--check2) 0); background-size: 20px 20px; }
 #bcanvases.dark { background-color: #05070b; }
@@ -156,18 +162,10 @@ input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; p
 #nview { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
 #nsizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 #nsizes button { min-height: 36px; padding: 4px 14px; font-size: .88rem; }
-#nsizes button.on { color: var(--title); border-color: var(--gold); background: rgb(217 189 122 / .14); }
+#nsizes button.on { color: var(--title); border-color: var(--edge); background: rgb(217 189 122 / .14); }
 #banner { display: block; max-width: 100%; height: auto; cursor: move; touch-action: none; border: 1px solid var(--line); }
 #banner.float { height: min(300px, 36vh); width: auto; } /* 80px 은 너무 작아 키워 보여 주되, 미리보기 칸 안에 다 들어오게 */
 @media (max-width: 720px) { #banner { touch-action: pan-y; } }
-
-/* 이미지를 넣기 전: 빈 틀은 점선 + 누를 수 있게, 설정은 흐리게 */
-.noimg #bcanvases canvas, .noimg #banner { cursor: pointer; border: 2px dashed var(--gold); }
-.noimg #banner { background: var(--bg) conic-gradient(var(--check1) 25%, var(--check2) 0 50%, var(--check1) 0 75%, var(--check2) 0) 0 0 / 20px 20px; }
-#stage.noimg #bview.over canvas, #stage.noimg #nview.over canvas { filter: brightness(1.45); }
-.noimg #bview::before, .noimg #nview::before { content: "빈 칸을 누르거나 파일을 끌어다 놓으면 바로 올라가요"; font-size: .85rem; color: var(--dim); text-align: center; }
-#panel .off { opacity: .4; pointer-events: none; user-select: none; }
-#needImg { text-align: center; }
 
 #credits { flex: none; padding: 4px 20px 10px; font-size: .8rem; color: var(--dim); text-align: center; line-height: 1.5; }
 #credits .copy { margin-bottom: 2px; }
@@ -198,7 +196,7 @@ input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; p
 }
 @media (prefers-reduced-motion: reduce) { .top nav a { transition: none; } }
 
-.row > button[aria-pressed="true"] { border-color: var(--gold); background: rgb(217 189 122 / .14); color: var(--title); }
+.row > button[aria-pressed="true"] { border-color: var(--edge); background: rgb(217 189 122 / .14); color: var(--title); }
 
 /* 색 + 옆 항목 한 줄 */
 .row.pair { flex-wrap: nowrap; gap: 14px; }
@@ -221,3 +219,23 @@ input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; p
 #sizeSel, #sizeNum { box-sizing: border-box; height: 32px; margin-left: 6px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--ink); color: var(--text); font: inherit; }
 #sizeNum { width: 5.5em; margin-left: 0; }
 #sizeCustom[hidden] { display: none; }
+
+/* PC 에서 창이 낮으면 미리보기를 너무 줄이는 대신 페이지가 살짝 내려가게 한다 */
+@media (min-width: 721px) { main { min-height: 580px; } }
+
+/* 이미지를 넣기 전: 결과와 같은 모양의 빈 틀 (누르면 파일 고르기) */
+.noimg #bcanvases canvas, .noimg #banner { cursor: pointer; border: 2px dashed var(--edge); border-radius: 6px; background: var(--cloth); }
+.noimg #bcanvases { border-color: transparent; background: none; }
+#stage.noimg #bview.over canvas, #stage.noimg #nview.over canvas { filter: brightness(1.45); }
+/* 프로필 빈 칸은 미리보기와 같은 정사각형 */
+#drop { box-sizing: border-box; width: 306px; height: 306px; padding: 12px; }
+@media (max-width: 720px) { #drop { width: 100%; max-width: 420px; height: auto; aspect-ratio: 1; } }
+
+/* 되돌리기·다시하기: 화살표 아이콘과 한 줄 설명 */
+#histPair button svg { vertical-align: -3px; margin-right: 5px; }
+#histNote { margin: 4px 0 0; font-size: .8rem; color: var(--dim); }
+
+/* 업로드 칸과 선택 버튼의 금색 선을 은은하게 */
+#drop, .noimg #bcanvases canvas, .noimg #banner { border-color: var(--edge); background: rgb(23 44 64 / .5); }
+#pick, #nsizes button.on, #bbg button.on { border-color: var(--edge); }
+#nsizes button.on, #bbg button.on { background: rgb(217 189 122 / .08); }
