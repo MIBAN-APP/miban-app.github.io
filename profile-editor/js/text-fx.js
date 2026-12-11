@@ -48,9 +48,9 @@ const TEXT_FX = (() => {
   }
 
   // 글자 하나를 가운데 기준으로 스프라이트에 굽는다. style 'plain' 은 말풍선·리본 위 글자(어두운 테두리), 'mask' 는 반짝이 띠용 흰 모양
-  function paint(c, ch, fs, style, fill, outline, idx) {
+  function paint(c, ch, fs, style, fill, outline, idx, line) {
     const oc = outline || '#8f98ab', lw = (k) => { c.lineWidth = fs * k; };
-    const ring = (col, k, dx, dy) => { lw(k); c.strokeStyle = col; c.strokeText(ch, dx || 0, dy || 0); };
+    const ring = (col, k, dx, dy) => { if (!line && style !== 'neon') return; lw(k); c.strokeStyle = col; c.strokeText(ch, dx || 0, dy || 0); };
     if (style === 'mask') { c.fillStyle = lum(fill) > 0.8 ? '#ffc933' : '#fff'; c.fillText(ch, 0, 0); return; } // 흰 글자 위에선 흰 띠가 안 보여서 금빛
     if (style === 'plain') { ring(shade(oc, -0.45), 0.16); c.fillStyle = fill; c.fillText(ch, 0, 0); return; }
     if (style === 'outline') { if (outline) ring(outline, 0.2); c.fillStyle = fill; c.fillText(ch, 0, 0); return; }
@@ -75,13 +75,13 @@ const TEXT_FX = (() => {
     if (style === 'rainbowoutline') { ring(`hsl(${(idx * 47) % 360},95%,60%)`, 0.24); c.fillStyle = fill; c.fillText(ch, 0, 0); return; }
     if (style === 'glitter') { ring(shade(oc, -0.3), 0.2); c.fillStyle = glitterTile(fill, fs); c.fillText(ch, 0, 0); return; }
   }
-  function sprite(ch, font, fs, w, style, fill, outline, idx) {
-    const key = `${font}|${style}|${fill}|${outline}|${style === 'rainbowoutline' ? (idx * 47) % 360 : ''}|${ch}`;
+  function sprite(ch, font, fs, w, style, fill, outline, idx, line = true) {
+    const key = `${font}|${style}|${fill}|${outline}|${line}|${style === 'rainbowoutline' ? (idx * 47) % 360 : ''}|${ch}`;
     let s = sprites.get(key); if (s) return s;
     if (sprites.size >= 600) sprites.clear();
     const pad = Math.ceil(fs * 0.6), W = Math.ceil(w + fs * 0.4) + 2 * pad, H = Math.ceil(fs * 1.5) + 2 * pad, cv = mk(W, H), c = cv.getContext('2d');
     c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.translate(W / 2, H / 2);
-    paint(c, ch, fs, style, fill, outline, idx); s = { cv, W, H }; sprites.set(key, s); return s;
+    paint(c, ch, fs, style, fill, outline, idx, line); s = { cv, W, H }; sprites.set(key, s); return s;
   }
 
   // ---------- 배경 장식 (말풍선·리본): 매 프레임 간단한 도형만 그린다 ----------
@@ -132,13 +132,13 @@ const TEXT_FX = (() => {
   }
   // 자막 상자 {x, y, w, h} (꾸밈 배경 포함, 움직임 없는 위치 기준). 글자가 없으면 null. 누른 곳 판단용이라 눌렀을 때만 부른다
   function captionBox(size, cap, ctx) {
-    const chars = Array.from((cap.text || '').trim()); if (!chars.length) return null;
+    const chars = Array.from((cap.text || '').trim()); if (!chars.length || cap.show === false) return null;
     const old = ctx.font, r = fit(ctx, size, cap, chars), cy = r.cy, up = r.up, down = r.dn; ctx.font = old;
     if (cap.anim === 'marquee') return { x: 0, y: cy - up, w: size, h: up + down }; // 흐르는 자막은 가로 전체가 움직이는 자리
     return { x: r.cx - r.w / 2, y: cy - up, w: r.w, h: up + down };
   }
   function drawCaption(ctx, size, cap, t, loop) {
-    const chars = Array.from(cap.text.trim()); if (!chars.length) return;
+    const chars = Array.from(cap.text.trim()); if (!chars.length || cap.show === false) return;
     const style = cap.style || 'outline', anim = cap.anim, bgS = style === 'bubble' || style === 'ribbon', oc = cap.outline || '#8f98ab';
     const { fs, total, cx, cy } = fit(ctx, size, cap, chars);
     const font = ctx.font, ws = chars.map(ch => charW(ctx, ch)), n = chars.length, f = t / loop, fr = f - Math.floor(f);
@@ -179,7 +179,7 @@ const TEXT_FX = (() => {
         else if (anim === 'sparkle') lit = true;
         else if (anim === 'gather') { const ang = hash(i * 13 + 5) * TAU, dist = size * (0.2 + 0.2 * hash(i * 13 + 9)); dx = clamp(Math.cos(ang) * dist, size * 0.05 - gx, size * 0.95 - gx) * (1 - e); dy = clamp(Math.sin(ang) * dist, size * 0.05 - cy, size * 0.95 - cy) * (1 - e); rot = (hash(i * 13 + 7) - 0.5) * 3 * (1 - e); }
         else if (anim === 'stagger') { const u = (fr - i / n * 0.16) / 0.19; dy = size * 0.18 * (1 - back(u)); a = smooth(u / 0.4) * (1 - ex); }
-        const sp = sprite(ch, font, fs, w, gstyle, fill, cap.outline, i);
+        const sp = sprite(ch, font, fs, w, gstyle, fill, cap.outline, i, cap.line !== false);
         ctx.save(); ctx.translate(Math.round(gx + dx), Math.round(cy + dy)); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy); ctx.globalAlpha = a * (anim === 'stagger' ? 1 : ga);
         ctx.drawImage(sp.cv, -sp.W / 2, -sp.H / 2);
         if (lit) { // 밝은 띠(비스듬한 두 겹)가 왼쪽에서 오른쪽으로 지나간다. 글자 모양 안에서만 보이도록 흰 모양 그림을 띠 모양으로 잘라 얹는다

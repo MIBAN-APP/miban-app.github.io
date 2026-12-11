@@ -31,8 +31,8 @@
   // 시그니처 풍선: 이미지는 프로필과 같이 쓰지만 위치·크기는 따로 (영역이 직사각형이라). zoom 0.7 이라 모서리가 비어 있다
   const bstate = {
     offsetX: 0, offsetY: 0, zoom: 0.7, particle: { kind: 'none', count: 12, color: '#ffe066', area: 'all' },
-    caption: { text: '', color: '#ffffff', outline: '#8f98ab', x: 0.5, y: 0.82, anim: 'none', font: 'default', style: 'outline' },
-    number: { text: '100', x: 0.5, y: 0.6 },
+    caption: { text: '', color: '#ffffff', outline: '#8f98ab', x: 0.5, y: 0.82, anim: 'none', font: 'default', style: 'outline', k: 1, line: true, show: true },
+    number: { text: '100', x: 0.5, y: 0.4 },
   };
   let hov = null; // 미리보기에 점선으로 보여 줄 자막 상자. 자막이 바뀌면 지운다 (오래된 상자가 남지 않게)
   let mode = 'profile', host = $('controls');
@@ -72,8 +72,8 @@
     return b;
   }
   // 접었다 펼 수 있는 묶음 (<details>). open: 처음에 펼칠지. 펼칠 때 아이콘을 다시 그린다 (접힌 동안은 그리지 않음)
-  function section(title, open, ...kids) {
-    const s = h('details', { className: 'grp', open: open && !matchMedia('(max-width: 720px)').matches }, h('summary', null, title), ...kids); s.addEventListener('toggle', dirtyIcons); host.append(s); return s;
+  function section(title, desc, open, ...kids) {
+    const s = h('details', { className: 'grp', open: open && !matchMedia('(max-width: 720px)').matches }, h('summary', null, title, h('span', { className: 'desc' }, desc)), ...kids); s.addEventListener('toggle', dirtyIcons); host.append(s); return s;
   }
   const sub = (t) => h('h3', { className: 'sub' }, t);
   // 고르기 버튼 묶음. items: [id...], name(id), 캔버스 아이콘이 있으면 icon(id)->state
@@ -105,9 +105,23 @@
     return i;
   }
   const color = (label, get, set) => h('label', { className: 'row' }, label, colorIn(label, get, set));
+  const pair = (...kids) => h('div', { className: 'row pair' }, ...kids);
+  // 글자: 자막 전체를 보이기/숨기기 (입력한 글은 남는다)
+  const showToggle = (cap) => {
+    const on = h('input', { type: 'checkbox' }); on.setAttribute('aria-label', '자막 글자 켜기');
+    on.onchange = () => { cap.show = on.checked; bdirty = true; changed(true); };
+    syncers.push(() => { on.checked = cap.show !== false; });
+    return h('label', { className: 'linetoggle' }, '글자', on);
+  };
+  const lineToggle = (cap) => {
+    const on = h('input', { type: 'checkbox' }); on.setAttribute('aria-label', '자막 외곽선 켜기');
+    on.onchange = () => { cap.line = on.checked; bdirty = true; changed(true); };
+    syncers.push(() => { on.checked = cap.line !== false; });
+    return h('label', { className: 'linetoggle' }, '외곽선', on);
+  };
   // 글자 색·외곽선 색을 한 줄에: [■ 글자] [■ 외곽선]
   const colorPair = (cap) => h('div', { className: 'row colors' }, h('span', { className: 'lbl0' }, '색'), h('div', { className: 'colpair' },
-    h('label', { className: 'cc' }, colorIn('글자 색', () => cap.color, (v) => { cap.color = v; }), '글자'), h('label', { className: 'cc' }, colorIn('외곽선 색', () => cap.outline, (v) => { cap.outline = v; }), '외곽선')));
+    h('span', { className: 'cc' }, colorIn('글자 색', () => cap.color, (v) => { cap.color = v; }), showToggle(cap)), h('span', { className: 'cc' }, colorIn('외곽선 색', () => cap.outline, (v) => { cap.outline = v; }), lineToggle(cap))));
   // 파티클 범위 아이콘: 범위를 금색으로 칠한 원 (원은 프로필 테두리 위치)
   const areaIcon = (id) => (c, z) => {
     const R = (x, y, w, h) => c.rect(x * z, y * z, w * z, h * z);
@@ -131,6 +145,8 @@
     syncers.push(sync); liveSyncers.push(sync);
     return [h('div', { className: 'row' }, h('span', { className: 'lbl0' }, '위치'), h('div', { className: 'posgrid' }, ...btns)), sync];
   };
+  // 자막 크기
+  const capExtra = (cap) => [range('크기', 0.5, 2, 0.05, () => cap.k, (v) => { cap.k = v; }, 'zoom', () => { hov = null; })];
   const capPos = (cap, half) => { const [grid, sync] = posGrid(cap, half); return [
     grid,
     range('높이', 0.1, 0.95, 0.01, () => cap.y, (v) => { cap.y = v; }, 'pct', sync),
@@ -152,21 +168,14 @@
   syncers.push(() => { hov = null; });
 
   // ---------- 조작판 만들기 ----------
-  section('이미지', true,
+  section('이미지', '크기와 위치 맞추기', true,
     range('확대', 0.5, 3, 0.01, () => state.zoom, (v) => { state.zoom = v; }, 'zoom'),
     range('좌우', -1, 1, 0.01, () => state.offsetX, (v) => { state.offsetX = v; }, 'offset'),
     range('상하', -1, 1, 0.01, () => state.offsetY, (v) => { state.offsetY = v; }, 'offset'),
-    h('div', { className: 'row' }, h('button', { type: 'button', onclick: () => { state.offsetX = state.offsetY = 0; state.zoom = 1; state.caption.x = 0.5; state.caption.y = 0.82; state.particle.area = 'all'; changed(true); } }, '위치 되돌리기')));
-  section('테두리', false,
-    pick(BORDER_STYLES, NAMES.border, () => state.border.style, (v) => { state.border.style = v; },
-      (id) => iconState({ border: { style: id, color: ICON_SAKURA.includes(id) ? IC.sakura : IC.silver, width: 18 } })),
-    color('색', () => state.border.color, (v) => { state.border.color = v; }),
-    range('두께', 2, 24, 1, () => state.border.width, (v) => { state.border.width = v; }, 'int'));
-  section('파티클 (떠다니는 장식)', false,
-    pick(PARTICLE_KINDS, NAMES.particle, () => state.particle.kind, (v) => { state.particle.kind = v; },
-      (id) => iconState({ bg: '#172c40', particle: { kind: id, count: 7, color: ICON_SAKURA.includes(id) ? IC.sakura : ICON_SILVER.includes(id) ? IC.silver : IC.hi } })),
-    color('색', () => state.particle.color, (v) => { state.particle.color = v; }),
-    range('개수', 0, 60, 1, () => state.particle.count, (v) => { state.particle.count = v; }, 'count'), ...areaPick(state.particle));
+    pair(color('배경 색', () => state.bg, (v) => { state.bg = v; }), (() => {
+      const b = h('button', { type: 'button', onclick: () => { state.bg = state.bg === 'transparent' ? '#ffffff' : 'transparent'; changed(true); } }, '투명 배경');
+      syncers.push(() => { const on = state.bg === 'transparent'; b.setAttribute('aria-pressed', on); }); return b;
+    })()));
   // 자막이 최소 글자 크기(size 의 0.09)로도 안 들어가면 안내. 글자·글꼴·꾸밈이 바뀔 때만 잰다
   const capNote = (cap, size) => { const e = h('span', { className: 'capnote', hidden: true, textContent: '자막이 길어서 잘려요' }); syncers.push(() => { e.hidden = !TEXT_FX.captionCut(pctx, size, cap); }); return e; };
   const txt = h('input', { type: 'text', maxLength: 20, placeholder: '예: 미반' });
@@ -174,28 +183,30 @@
   $('actsP').append(txt, capNote(state.caption, SIZE));
   const capStyles = (cap) => pick(CAPTION_STYLES, NAMES.style, () => cap.style, (v) => { cap.style = v; }, capIcon(cap, (id) => ({ style: id })), 'cap', CAPICON);
   const fontRow = (cap) => {
-    const btns = FONTS.map((f) => { const b = opt(f.name, () => { cap.font = f.id; useFont(f.id); changed(true); }, 'font'); b.append(h('img', { src: 'assets/fontprev-' + f.id + '.png', alt: '', width: 54, height: 54 }), h('span', { className: 'lbl' }, FONT_SHORT[f.id] || f.name.split(' (')[0])); if (f.official) b.append(h('span', { className: 'badge', 'aria-hidden': 'true' }, '공식')); return b; });
+    const btns = FONTS.map((f) => { const b = opt(f.name, () => { cap.font = f.id; useFont(f.id); changed(true); }, 'font'); b.append(h('img', { src: 'assets/fontprev-' + f.id + '.png', alt: '', width: 54, height: 54 }), h('span', { className: 'lbl' }, FONT_SHORT[f.id] || f.name.split(' (')[0])); return b; });
     syncers.push(() => btns.forEach((b, i) => {
       const f = FONTS[i], on = cap.font === f.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
       b.classList.toggle('busy', fontState[f.id] === 'loading'); b.setAttribute('aria-busy', fontState[f.id] === 'loading');
     }));
     return h('div', { className: 'opts', style: 'margin-top:6px' }, ...btns);
   };
-  section('자막', true,
-    colorPair(state.caption),
+  section('자막', '글자 넣고 꾸미기', true,
+    colorPair(state.caption), ...capExtra(state.caption),
     ...capPos(state.caption, () => { const b = TEXT_FX.captionBox(SIZE, state.caption, pctx); return b ? b.w / 2 / SIZE : 0; }),
     sub('움직임'), pick(CAPTION_ANIMS, NAMES.anim, () => state.caption.anim, (v) => { state.caption.anim = v; }, capIcon(state.caption, (id) => ({ anim: id })), 'cap', CAPICON),
     sub('꾸밈'), capStyles(state.caption),
     sub('글꼴'), fontRow(state.caption));
-  section('연출 (전체 움직임)', false, pick(MOTIONS, NAMES.motion, () => state.motion, (v) => { state.motion = v; },
+  section('테두리', '가장자리 장식', false,
+    pick(BORDER_STYLES, NAMES.border, () => state.border.style, (v) => { state.border.style = v; },
+      (id) => iconState({ border: { style: id, color: ICON_SAKURA.includes(id) ? IC.sakura : IC.silver, width: 18 } })),
+    pair(color('색', () => state.border.color, (v) => { state.border.color = v; }), range('두께', 2, 24, 1, () => state.border.width, (v) => { state.border.width = v; }, 'int')));
+  section('파티클', '떠다니는 장식', false,
+    pick(PARTICLE_KINDS, NAMES.particle, () => state.particle.kind, (v) => { state.particle.kind = v; },
+      (id) => iconState({ bg: '#172c40', particle: { kind: id, count: 7, color: ICON_SAKURA.includes(id) ? IC.sakura : ICON_SILVER.includes(id) ? IC.silver : IC.hi } })),
+    pair(color('색', () => state.particle.color, (v) => { state.particle.color = v; }), range('개수', 0, 60, 1, () => state.particle.count, (v) => { state.particle.count = v; }, 'count')), ...areaPick(state.particle));
+  section('연출', '전체 움직임', false, pick(MOTIONS, NAMES.motion, () => state.motion, (v) => { state.motion = v; },
     (id) => { const st = iconState({ bg: '#172c40', motion: id === 'colorshift' ? 'none' : id, border: { style: 'solid', color: IC.silver, width: 14 } });
       return id !== 'colorshift' ? st : (c, z) => { drawFrame(c, z, null, st, 300, 1000); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.3; c.fillStyle = IC.shade; c.fillRect(0, 0, z, z); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }; })); // 색변화 카드: 색이 돌아가는 실제 모습 대신 은색 덮개 (카드는 은색 규칙)
-  section('배경', false,
-    color('배경 색', () => state.bg, (v) => { state.bg = v; }),
-    h('div', { className: 'row' }, (() => {
-      const b = opt('투명 배경', () => { state.bg = state.bg === 'transparent' ? '#ffffff' : 'transparent'; changed(true); }, 'glyph');
-      b.append(h('span', { className: 'lbl' }, '투명배경')); syncers.push(() => { const on = state.bg === 'transparent'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return b;
-    })()));
   changed();
 
   // ---------- 파일 불러오기 ----------
@@ -327,24 +338,22 @@
   host.append(
     h('p', { className: 'note' }, '숫자는 SOOP 가이드 글꼴(배민 주아체)로 그려지고, 크기·색·테두리는 규격으로 고정돼요.'),
     fontNote);
-  section('이미지', true,
+  section('이미지', '크기와 위치 맞추기', true,
     range('확대', 0.3, 3, 0.01, () => bstate.zoom, (v) => { bstate.zoom = v; }, 'zoom'),
     range('좌우', -1, 1, 0.01, () => bstate.offsetX, (v) => { bstate.offsetX = v; }, 'offset'),
     range('상하', -1, 1, 0.01, () => bstate.offsetY, (v) => { bstate.offsetY = v; }, 'offset'),
-    h('div', { className: 'row' }, h('button', { type: 'button', onclick: () => { Object.assign(bstate, { offsetX: 0, offsetY: 0, zoom: 0.7 }); bstate.caption.x = 0.5; bstate.caption.y = 0.82; bstate.particle.area = 'all'; changed(true); } }, '위치 되돌리기')),
     h('p', { className: 'note' }, '모서리 그림이 잘리면 안 돼서, 처음엔 이미지를 조금 작게 넣어요. 움짤은 첫 장면만 써요.'));
-  section('파티클 (한 장면)', false,
-    pick(PARTICLE_KINDS, NAMES.particle, () => bstate.particle.kind, (v) => { bstate.particle.kind = v; },
-      (id) => iconState({ bg: '#172c40', particle: { kind: id, count: 7, color: ICON_SAKURA.includes(id) ? IC.sakura : ICON_SILVER.includes(id) ? IC.silver : IC.hi } })),
-    color('색', () => bstate.particle.color, (v) => { bstate.particle.color = v; }),
-    range('개수', 0, 60, 1, () => bstate.particle.count, (v) => { bstate.particle.count = v; }, 'count'), ...areaPick(bstate.particle));
   const btxt = h('input', { type: 'text', maxLength: 12, placeholder: '예: GOOD!' });
   btxt.setAttribute('aria-label', '풍선 자막 글자'); btxt.oninput = () => { bstate.caption.text = btxt.value; bdirty = true; syncers.forEach((f) => f()); saveSoon(); }; btxt.onchange = commit;
   $('actsB').append(btxt, capNote(bstate.caption, LIMITS.balloon.pc.w));
-  section('자막 (선택)', false,
-    colorPair(bstate.caption),
+  section('자막', '넣고 싶을 때만', false,
+    colorPair(bstate.caption), ...capExtra(bstate.caption),
     ...capPos(bstate.caption, () => balloonHalf()),
     sub('꾸밈'), capStyles(bstate.caption), sub('글꼴'), fontRow(bstate.caption));
+  section('파티클', '장식 한 장면', false,
+    pick(PARTICLE_KINDS, NAMES.particle, () => bstate.particle.kind, (v) => { bstate.particle.kind = v; },
+      (id) => iconState({ bg: '#172c40', particle: { kind: id, count: 7, color: ICON_SAKURA.includes(id) ? IC.sakura : ICON_SILVER.includes(id) ? IC.silver : IC.hi } })),
+    pair(color('색', () => bstate.particle.color, (v) => { bstate.particle.color = v; }), range('개수', 0, 60, 1, () => bstate.particle.count, (v) => { bstate.particle.count = v; }, 'count')), ...areaPick(bstate.particle));
   host = $('controls'); changed();
   const decNote = () => { $('decNote').hidden = typeof ImageDecoder !== 'undefined'; }; // 파이어폭스·사파리 안내
   decNote(); layout();

@@ -7,7 +7,7 @@ const { BASE_STATE, validateState } = (() => {
     mode: 'profile', offsetX: 0, offsetY: 0, zoom: 1, bg: '#eef1f6',
     border: { style: 'glow', color: '#c9cfdb', width: 10 },
     particle: { kind: 'sparkle', count: 30, color: '#ffffff', area: 'all' },
-    caption: { text: '', color: '#ffffff', outline: '#8f98ab', x: 0.5, y: 0.82, anim: 'twinkle', font: 'jua', style: 'outline' },
+    caption: { text: '', color: '#ffffff', outline: '#8f98ab', x: 0.5, y: 0.82, anim: 'twinkle', font: 'jua', style: 'outline', k: 1, line: true, show: true },
     motion: 'shine',
   };
   function validateState(s) {
@@ -31,6 +31,8 @@ const { BASE_STATE, validateState } = (() => {
     if (c.x !== undefined && (!Number.isFinite(c.x) || c.x < 0 || c.x > 1)) bad.push('caption.x 는 0~1');
     if (!inList(c.font, L.FONTS.map(f => f.id))) bad.push('caption.font: ' + c.font);
     if (c.style !== undefined && !inList(c.style, L.CAPTION_STYLES)) bad.push('caption.style: ' + c.style);
+    if (c.k !== undefined && !(Number.isFinite(c.k) && c.k >= 0.5 && c.k <= 2)) bad.push('caption.k 는 0.5~2');
+    if (c.line !== undefined && typeof c.line !== 'boolean') bad.push('caption.line 은 참/거짓');
     if (!inList(c.anim, L.CAPTION_ANIMS)) bad.push('caption.anim: ' + c.anim);
     if (!inList(s.motion, L.MOTIONS)) bad.push('motion: ' + s.motion);
     return bad;
