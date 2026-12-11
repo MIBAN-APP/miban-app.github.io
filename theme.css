@@ -72,7 +72,7 @@ h1, h2, h3, .hero h1 { font-family: var(--serif); letter-spacing: .02em; }
 .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 700px; margin-left: auto; margin-right: auto; }
 .shots > :nth-child(n+4) { display: none; }
 .shots img { aspect-ratio: 3 / 4; border: 14px solid transparent; border-image: var(--frame) / 14px stretch; border-radius: 0; padding: 0; background: rgb(236 228 210 / .06); }
-.btn, .btn:hover { border: 8px solid transparent; border-image: var(--frame) / 8px stretch; border-radius: 0; padding: 0 10px; font-size: .82rem; line-height: 1.4; min-width: calc(4em + 36px); box-sizing: border-box; text-align: center; }
+.btn, .btn:hover { border: 3px double var(--line); border-image: none; border-radius: 6px; padding: 5px 15px; font-size: .82rem; line-height: 1.4; min-width: calc(4em + 36px); box-sizing: border-box; text-align: center; }
 @media (max-width: 720px) {
   .shots { gap: 4px; }
   .shots img { border-width: 8px; border-image-width: 8px; }
