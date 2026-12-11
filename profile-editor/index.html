@@ -41,7 +41,7 @@
       <strong>이미지나 움짤을 끌어다 놓으세요</strong>
       <span>또는 여기를 눌러 파일 고르기</span>
     </div>
-    <div id="view" hidden><canvas id="preview" width="300" height="300" aria-label="프로필 미리보기"></canvas></div>
+    <div id="view" hidden><canvas id="preview" width="420" height="420" aria-label="프로필 미리보기"></canvas></div>
     <div id="bview" hidden>
       <div id="bbg" role="group" aria-label="미리보기 배경">
         <button type="button" data-bg="checker" class="on">바둑판</button><button type="button" data-bg="dark">어두운 화면</button>
@@ -65,10 +65,11 @@
       <progress id="progress" value="0" max="1" hidden aria-label="저장 진행률"></progress>
       <p id="saveText" hidden></p>
       <p class="lock" id="lock" hidden></p>
+      <div id="sizeRow"><label>저장 크기 <select id="sizeSel"><option value="">SOOP 420px</option><option value="custom">직접 입력</option></select></label><span id="sizeCustom" hidden><input id="sizeNum" type="number" min="100" max="1000" value="600" aria-label="저장 크기 직접 입력 (100~1000px)"> px (100~1000)</span></div>
       <button id="save" disabled>GIF 저장</button>
       <div id="hint" class="hintline" hidden><span class="pc">끌어서 이미지·자막을 옮겨요</span><span class="touch">자막은 손가락으로 끌어요</span>
         <details class="help"><summary aria-label="사용 방법 자세히 보기">?</summary><div class="tip"><span class="pc">미리보기를 끌면 이미지 위치가, 점선이 보이는 자막을 끌면 자막 위치가, 마우스 휠을 돌리면 크기가 바뀌어요.</span><span class="touch">이미지 위치는 오른쪽(아래) 막대로, 자막은 손가락으로 끌어 옮겨요.</span></div></details></div>
-      <p class="soop">SOOP 프로필용 · 최대 2MB · 300px(공식 크기 미확인)</p>
+      <p class="soop">SOOP 프로필용 · GIF 2MB 미만 · 420×420px</p>
     </div>
     <div id="saveBoxB" hidden>
       <p id="saveTextB" role="status" aria-live="polite"></p>

@@ -445,13 +445,18 @@
   };
 
   // ---------- 저장 ----------
+  // 저장 크기: SOOP 규격 또는 직접 입력(정사각형 100~1000px)
+  const sizeSel = $('sizeSel'), sizeNum = $('sizeNum');
+  const outSize = () => (sizeSel.value ? Math.min(1000, Math.max(100, Math.round(+sizeNum.value) || LIMITS.profile.size)) : LIMITS.profile.size);
+  sizeSel.onchange = () => { $('sizeCustom').hidden = !sizeSel.value; };
+  sizeNum.onchange = () => { sizeNum.value = outSize(); };
   $('save').onclick = async () => {
     if (!img || saving) return;
     saving = true; runSync();
     const btn = $('save'), bar = $('progress'), txtEl = $('saveText'), snap = JSON.parse(JSON.stringify(state)), im = img;
     btn.disabled = true; bar.hidden = txtEl.hidden = false; bar.removeAttribute('value'); txtEl.textContent = '그리는 중…';
     const cv = h('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true });
-    let attempt = 0, last = 0;
+    let attempt = 0, last = 0; const want = outSize();
     const render = async (size) => { // 프레임을 출력 크기로 다시 그려 픽셀로 읽는다
       cv.width = cv.height = size; const frames = [], delays = []; let t = 0;
       for (let i = 0; i < im.tl.frames.length; i++) {
@@ -468,12 +473,12 @@
     };
     try {
       await fontsReady([snap.caption.font]);
-      const r = await fitGif(render, { size: LIMITS.profile.size, maxBytes: LIMITS.profile.maxBytes, transparent: true, onProgress });
+      const r = await fitGif(render, { size: want, maxBytes: LIMITS.profile.maxBytes, transparent: true, onProgress });
       const url = URL.createObjectURL(new Blob([r.bytes], { type: 'image/gif' }));
       const a = h('a', { href: url, download: 'profile.gif' }); document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       const kb = (r.bytes.length / 1024).toFixed(0), notes = [];
-      if (r.size < LIMITS.profile.size) notes.push('크기를 줄였어요');
+      if (r.size < want) notes.push('크기를 줄였어요');
       if (r.frameStep > 1) notes.push('프레임을 절반으로 줄였어요');
       if (r.colors < 256) notes.push(`색을 ${r.colors}개로 줄였어요`);
       const line = `저장했어요: ${r.size}×${r.size}px · ${kb}KB` + (notes.length ? ' (' + notes.join(', ') + ')' : '');

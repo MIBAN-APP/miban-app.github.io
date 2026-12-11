@@ -199,3 +199,8 @@ input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; p
 .soop { word-break: keep-all; } /* 규격 안내가 단어 중간에서 끊기지 않게 */
 
 #histRow #resetAll { color: #ff7b7b; } /* 설정을 지우는 버튼이라 눈에 띄게 */
+
+#sizeRow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: .9rem; color: var(--dim); }
+#sizeSel, #sizeNum { box-sizing: border-box; height: 32px; margin-left: 6px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--ink); color: var(--text); font: inherit; }
+#sizeNum { width: 5.5em; margin-left: 0; }
+#sizeCustom[hidden] { display: none; }
