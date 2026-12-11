@@ -100,7 +100,20 @@
     best.overLimit = true; return best;
   }
 
-  const api = { encodeGif, fitGif, skipFrames, posterize, fitPng };
+  // 배너: PNG 가 제한 안이면 그대로, 넘으면 JPG 품질을 낮춰 가며 맞춘다
+  async function fitImage(canvas, maxBytes) {
+    const make = (type, q) => new Promise((r) => canvas.toBlob(r, type, q));
+    const png = await make('image/png');
+    if (png.size <= maxBytes) return { blob: png, ext: 'png', overLimit: false };
+    let blob;
+    for (const q of [0.92, 0.85, 0.75, 0.65, 0.5, 0.35]) {
+      blob = await make('image/jpeg', q);
+      if (blob.size <= maxBytes) return { blob, ext: 'jpg', overLimit: false };
+    }
+    return { blob, ext: 'jpg', overLimit: true };
+  }
+
+  const api = { encodeGif, fitGif, skipFrames, posterize, fitPng, fitImage };
   if (typeof module !== 'undefined') module.exports = api;
   else Object.assign(globalThis, api);
 })();

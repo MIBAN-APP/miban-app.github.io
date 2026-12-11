@@ -186,6 +186,27 @@ const drawFrame = (() => {
       rr(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, r - 0.5); ctx.strokeStyle = '#b2b2b2'; ctx.lineWidth = 1; ctx.stroke();
     }
   };
+  // ---------- 방송국 배너 (멈춘 그림) ----------
+  // 자막은 가로 기준으로 그리므로 높이 비율을 가로 기준으로 바꾸고, 크기는 capK 로 배너 모양에 맞춘다
+  draw.bannerCaption = (kind, cap) => {
+    const T = (typeof module !== 'undefined' ? require('./limits.js') : LIMITS).banner[kind];
+    return Object.assign({}, cap, { anim: 'none', y: cap.y * T.h / T.w, h: T.h, k: (cap.k || 1) * T.capK });
+  };
+  draw.banner = function (ctx, bitmap, st) {
+    const T = (typeof module !== 'undefined' ? require('./limits.js') : LIMITS).banner[st.size], w = T.w, h = T.h;
+    ctx.save(); ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = st.bg; ctx.fillRect(0, 0, w, h); // JPG 는 투명이 없어서 바탕색을 항상 깐다
+    if (bitmap) {
+      const sc = Math.max(w / bitmap.width, h / bitmap.height) * st.zoom, iw = bitmap.width * sc, ih = bitmap.height * sc;
+      ctx.drawImage(bitmap, (w - iw) / 2 + st.offsetX * w, (h - ih) / 2 + st.offsetY * h, iw, ih);
+    }
+    const pt = st.particle;
+    if (pt.kind !== 'none' && pt.count > 0) drawParticles(ctx, pt.kind, pt.color, pt.count, w, h, 0, 1, pt.area);
+    if (st.caption.text) { ctx.save(); drawCaption(ctx, w, draw.bannerCaption(st.size, st.caption), 0, 1); ctx.restore(); }
+    const f = st.frame;
+    if (f.width > 0) { ctx.strokeStyle = f.color; ctx.lineWidth = f.width; ctx.strokeRect(f.width / 2, f.width / 2, w - f.width, h - f.width); }
+    ctx.restore();
+  };
   // 숫자 상자 (영역 기준 가운데 x,y 와 반폭 hw·반높이 hh). 글자+테두리 5px 가 영역 안에 다 들어오게 맞춘다. 그릴 때와 누른 곳 판단에 같이 쓴다
   draw.numberBox = function (ctx, target, st) {
     const T = (typeof module !== 'undefined' ? require('./limits.js') : LIMITS).balloon[target], a = T.area;
@@ -196,5 +217,5 @@ const drawFrame = (() => {
   draw.clearWidths = () => TX.clearAll(); // 글꼴이 막 등록되면 호출 (폴백 글꼴로 잰 폭 버리기)
   return draw;
 })();
-const drawBalloon = drawFrame.balloon;
-if (typeof module !== 'undefined') module.exports = { drawFrame, drawBalloon, BORDER_STYLES, CAPTION_ANIMS: require('./text-fx.js').CAPTION_ANIMS, CAPTION_STYLES: require('./text-fx.js').CAPTION_STYLES, MOTIONS };
+const drawBalloon = drawFrame.balloon, drawBanner = drawFrame.banner;
+if (typeof module !== 'undefined') module.exports = { drawFrame, drawBalloon, drawBanner, BORDER_STYLES, CAPTION_ANIMS: require('./text-fx.js').CAPTION_ANIMS, CAPTION_STYLES: require('./text-fx.js').CAPTION_STYLES, MOTIONS };

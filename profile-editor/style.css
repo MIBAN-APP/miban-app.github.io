@@ -73,7 +73,7 @@ main { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 22px
 button { border: 1px solid var(--line); border-radius: 6px; background: transparent; cursor: pointer; }
 button:hover { border-color: var(--gold); background: rgb(217 189 122 / .1); }
 .row button, #bbg button { min-height: 40px; padding: 4px 16px; }
-#pick, #save, #saveB { min-height: 52px; padding: 0 20px; border: 1px solid var(--gold); border-radius: 6px; background: transparent; color: var(--title); font-size: 1.05rem; }
+#pick, #save, #saveB, #saveN { min-height: 52px; padding: 0 20px; border: 1px solid var(--gold); border-radius: 6px; background: transparent; color: var(--title); font-size: 1.05rem; }
 #pick { flex: none; min-height: 48px; padding: 0 12px; font-size: .95rem; }
 #histRow { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 #histPair { display: flex; gap: 6px; }
@@ -81,9 +81,9 @@ button:hover { border-color: var(--gold); background: rgb(217 189 122 / .1); }
 #histRow button { flex: none; min-height: 40px; padding: 0 12px; font-size: .88rem; color: var(--dim); }
 #histRow button:hover:not(:disabled) { color: var(--title); }
 #histRow button:disabled { opacity: .4; cursor: not-allowed; }
-#pick:hover, #save:hover:not(:disabled), #saveB:hover:not(:disabled) { background: rgb(217 189 122 / .14); }
-#save:disabled, #saveB:disabled { opacity: .5; color: var(--dim); cursor: not-allowed; }
-#saveBox, #saveBoxB { display: flex; flex-direction: column; gap: 6px; }
+#pick:hover, #save:hover:not(:disabled), #saveB:hover:not(:disabled), #saveN:hover:not(:disabled) { background: rgb(217 189 122 / .14); }
+#save:disabled, #saveB:disabled, #saveN:disabled { opacity: .5; color: var(--dim); cursor: not-allowed; }
+#saveBox, #saveBoxB, #saveBoxN { display: flex; flex-direction: column; gap: 6px; }
 #progress { width: 100%; height: 8px; accent-color: var(--gold); }
 #saveText, #saveTextB { margin: 0; font-size: .85rem; color: var(--dim); }
 #saveTextB { white-space: pre-line; }
@@ -151,6 +151,15 @@ input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; p
 .bwrap { position: relative; }
 #band { position: absolute; left: 0; top: 0; width: 100%; height: 84px; border: 1px dashed var(--sakura); font-size: .72rem; font-style: normal; color: var(--sakura); text-align: center; padding-top: 4px; pointer-events: none; line-height: 1.3; }
 #controlsB .note { margin: 6px 0 0; }
+
+/* 배너 탭 */
+#nview { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
+#nsizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#nsizes button { min-height: 36px; padding: 4px 14px; font-size: .88rem; }
+#nsizes button.on { color: var(--title); border-color: var(--gold); background: rgb(217 189 122 / .14); }
+#banner { display: block; max-width: 100%; height: auto; cursor: move; touch-action: none; border: 1px solid var(--line); }
+#banner.float { height: min(300px, 36vh); width: auto; } /* 80px 은 너무 작아 키워 보여 주되, 미리보기 칸 안에 다 들어오게 */
+@media (max-width: 720px) { #banner { touch-action: pan-y; } }
 
 #credits { flex: none; padding: 4px 20px 10px; font-size: .8rem; color: var(--dim); text-align: center; line-height: 1.5; }
 #credits .copy { margin-bottom: 2px; }

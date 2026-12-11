@@ -13,7 +13,7 @@ function fitWithin(w, h, max) {
 function frameDelayMs(d) { return d < 20 ? 100 : d; }
 
 async function loadFrames(file, opts) {
-  const { maxFrames = 150, maxMs = 10000, maxSide: maxSide0 = 450, maxPixels = 150 * 360 * 360 } = opts || {};
+  const { maxFrames = 150, maxMs = 10000, maxSide: maxSide0 = 450, maxStill = 1440, maxPixels = 150 * 360 * 360 } = opts || {};
   let maxSide = maxSide0;
   const bitmaps = [];
   const shrink = (src, w, h) => {
@@ -49,6 +49,7 @@ async function loadFrames(file, opts) {
     { // 이미지(PNG·JPG·WebP 등)는 브라우저가 읽을 수 있으면 받는다. ImageDecoder 없는 브라우저의 GIF 는 첫 장면만
       const raw = await createImageBitmap(file);
       let bmp;
+      maxSide = maxStill; // 한 장짜리는 크게 남긴다 (배너 가로 720px 이 흐려지지 않게. 움짤은 메모리 때문에 450)
       try { bmp = await shrink(raw, raw.width, raw.height); } finally { raw.close(); }
       return { bitmaps: [bmp], delays: [0], width: bmp.width, height: bmp.height, truncated: false, firstFrameOnly: gif && noDec };
     }

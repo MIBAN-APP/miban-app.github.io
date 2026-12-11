@@ -42,8 +42,8 @@
   {
     "id": "miban-tool",
     "name": "MIBAN TOOL",
-    "tagline": "방송용 프로필 GIF와 시그니처 풍선을 만드는 웹 도구",
-    "description": "사진이나 움짤을 불러와 테두리·반짝이·자막을 입혀 보세요.\n움직이는 프로필 GIF와 SOOP 시그니처 풍선 PNG로 저장해요.\n설치 없이 웹에서 바로 쓰고, 이미지는 내 컴퓨터 밖으로 나가지 않아요.",
+    "tagline": "방송용 프로필 GIF, 시그니처 풍선, 배너를 만드는 웹 도구",
+    "description": "사진이나 움짤을 불러와 테두리·반짝이·자막을 입혀 보세요.\n움직이는 프로필 GIF, SOOP 시그니처 풍선과 배너 이미지로 저장해요.\n설치 없이 웹에서 바로 쓰고, 이미지는 내 컴퓨터 밖으로 나가지 않아요.",
     "icon": "assets/miban-tool-icon.webp",
     "open": "profile-editor/index.html",
     "version": "1.0",

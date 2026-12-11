@@ -34,9 +34,15 @@
     caption: { text: '', color: '#ffffff', outline: '#8f98ab', x: 0.5, y: 0.82, anim: 'none', font: 'default', style: 'outline', k: 1, line: true, show: true },
     number: { text: '100', x: 0.5, y: 0.4 },
   };
+  // 배너: 사진 확대·위치와 자막 위치·크기는 크기마다 따로 (other 에 쉬는 쪽을 맡겨 두고 바꿀 때 맞바꾼다)
+  const nstate = {
+    size: 'bottom', offsetX: 0, offsetY: 0, zoom: 1, bg: '#172c40', frame: { color: '#ffffff', width: 0 }, particle: { kind: 'none', count: 12, color: '#ffffff', area: 'all' },
+    caption: { text: '', color: '#ffffff', outline: '#8f98ab', x: 0.5, y: 0.82, anim: 'none', font: 'default', style: 'outline', k: 1, line: true, show: true },
+    other: { offsetX: 0, offsetY: 0, zoom: 1, x: 0.5, y: 0.82, k: 1 },
+  };
   let hov = null; // 미리보기에 점선으로 보여 줄 자막 상자. 자막이 바뀌면 지운다 (오래된 상자가 남지 않게)
   let mode = 'profile', host = $('controls');
-  const hist = { profile: null, balloon: null }; let saveTimer = 0, commitTimer = 0; // 되돌리기 기록(탭마다)·저장 예약. 아래 맨 끝에서 채운다
+  const hist = { profile: null, balloon: null, banner: null }; let saveTimer = 0, commitTimer = 0; // 되돌리기 기록(탭마다)·저장 예약. 아래 맨 끝에서 채운다
   let img = null;            // {bitmaps, tl, cum, loopMs, t0}
   let saving = false, raf = 0, tick = 0, iconsDirty = true, bdirty = true; // bdirty: 풍선 미리보기를 다시 그려야 함
   const syncers = [], liveSyncers = [], iconDrawers = [], fontState = {}, fontP = {}; // fontP: 글꼴별 불러오기 약속(Promise). 저장 때 기다린다
@@ -61,6 +67,7 @@
         fontState[id] = 'fail';
         if (state.caption.font === id) state.caption.font = 'default';
         if (bstate.caption.font === id) bstate.caption.font = 'default';
+        if (nstate.caption.font === id) nstate.caption.font = 'default';
         setStatus('글꼴을 불러오지 못해서 기본 글꼴로 보여 드려요. (인터넷 주소로 열면 잘 돼요)', true);
       }).finally(changed);
   }
@@ -229,7 +236,7 @@
       img = { bitmaps: r.bitmaps, tl, cum, loopMs: sum, t0: performance.now() };
       if (old) old.bitmaps.forEach((b) => b.close());
       state.offsetX = state.offsetY = 0; state.zoom = 1;
-      Object.assign(bstate, { offsetX: 0, offsetY: 0, zoom: 0.7 }); $('save').disabled = false; decNote(); layout(); changed();
+      Object.assign(bstate, { offsetX: 0, offsetY: 0, zoom: 0.7 }); Object.assign(nstate, { offsetX: 0, offsetY: 0, zoom: 1 }); Object.assign(nstate.other, { offsetX: 0, offsetY: 0, zoom: 1 }); $('save').disabled = false; decNote(); layout(); changed();
       setStatus(`${file.name} (${r.width}×${r.height}${r.bitmaps.length > 1 ? ', 움짤 ' + r.bitmaps.length + '장' : ''}) 불러왔어요.` + (r.truncated || tl.truncated ? ' 앞 10초만 사용했어요.' : '') + (r.firstFrameOnly ? ' 움직이는 GIF는 크롬·엣지에서 읽을 수 있어요. 지금은 첫 장면만 써요.' : ''), r.firstFrameOnly);
     } catch (e) { setStatus('이 파일은 읽을 수 없어요. 이미지(PNG·JPG·WebP)나 GIF를 골라 주세요.', true); }
   }
@@ -294,6 +301,7 @@
     let bmp = placeholder;
     if (img) { let i = 0; while (i < img.cum.length - 1 && t >= img.cum[i]) i++; bmp = img.bitmaps[img.tl.frames[i].src]; if (!$('view').hidden) drawFrame(pctx, SIZE, bmp, state, t, loopMs); if (hov && state.caption.text) hoverBox(pctx, hov, 0, 0); }
     tick++;
+    if (mode === 'banner' && img && bdirty) { bdirty = false; drawBanner(nctx, img.bitmaps[0], nstate); const b = nhov && ncap(); if (b) hoverBox(nctx, b, 0, 0); }
     if (mode === 'balloon' && img && bdirty) { bdirty = false; drawBalloon(bctx.mobile, 'mobile', img.bitmaps[0], bstate); drawBalloon(bctx.pc, 'pc', img.bitmaps[0], bstate);
       if (bhov) for (const g of ['mobile', 'pc']) { const n = bhov === 'num' && bstate.number.text ? drawFrame.numberBox(bctx[g], g, bstate) : null, b = n ? { x: n.x - n.hw, y: n.y - n.hh, w: n.hw * 2, h: n.hh * 2 } : bhov === 'cap' && bcap(g); if (b) hoverBox(bctx[g], b, BL[g].area.x, BL[g].area.y); } }
     if (iconsDirty && tick % 3 === 0) { iconsDirty = false; iconDrawers.forEach((f) => f()); }
@@ -354,16 +362,98 @@
     pick(PARTICLE_KINDS, NAMES.particle, () => bstate.particle.kind, (v) => { bstate.particle.kind = v; },
       (id) => iconState({ bg: '#172c40', particle: { kind: id, count: 7, color: ICON_SAKURA.includes(id) ? IC.sakura : ICON_SILVER.includes(id) ? IC.silver : IC.hi } })),
     pair(color('색', () => bstate.particle.color, (v) => { bstate.particle.color = v; }), range('개수', 0, 60, 1, () => bstate.particle.count, (v) => { bstate.particle.count = v; }, 'count')), ...areaPick(bstate.particle));
+  // ---------- 배너 탭 ----------
+  const ncv = $('banner'), nctx = ncv.getContext('2d'), NB = LIMITS.banner;
+  const ncap = () => TEXT_FX.captionBox(NB[nstate.size].w, drawFrame.bannerCaption(nstate.size, nstate.caption), nctx);
+  let ndr = null, nhov = false;
+  host = $('controlsN');
+  section('이미지', '크기와 위치 맞추기', true,
+    range('확대', 0.5, 3, 0.01, () => nstate.zoom, (v) => { nstate.zoom = v; }, 'zoom'),
+    range('좌우', -1, 1, 0.01, () => nstate.offsetX, (v) => { nstate.offsetX = v; }, 'offset'),
+    range('상하', -1, 1, 0.01, () => nstate.offsetY, (v) => { nstate.offsetY = v; }, 'offset'),
+    color('바탕 색', () => nstate.bg, (v) => { nstate.bg = v; }));
+  const ntxt = h('input', { type: 'text', maxLength: 20, placeholder: '예: 미반 방송' });
+  ntxt.setAttribute('aria-label', '배너 자막 글자'); ntxt.oninput = () => { nstate.caption.text = ntxt.value; if (ntxt.value) useFont(nstate.caption.font); bdirty = true; syncers.forEach((f) => f()); saveSoon(); }; ntxt.onchange = commit;
+  const ncut = h('span', { className: 'capnote', hidden: true, textContent: '자막이 길어서 잘려요' });
+  syncers.push(() => { const b = ncap(); ncut.hidden = !(b && b.w > NB[nstate.size].w); });
+  $('actsN').append(ntxt, ncut);
+  section('자막', '글자 넣고 꾸미기', true,
+    colorPair(nstate.caption), ...capExtra(nstate.caption),
+    ...capPos(nstate.caption, () => { const b = ncap(); return b ? Math.min(0.5, b.w / 2 / NB[nstate.size].w) : 0; }),
+    sub('꾸밈'), capStyles(nstate.caption), sub('글꼴'), fontRow(nstate.caption));
+  section('테두리', '두께 0이면 없음', false,
+    pair(color('색', () => nstate.frame.color, (v) => { nstate.frame.color = v; }), range('두께', 0, 12, 1, () => nstate.frame.width, (v) => { nstate.frame.width = v; }, 'int')));
+  section('파티클', '장식 한 장면', false,
+    pick(PARTICLE_KINDS, NAMES.particle, () => nstate.particle.kind, (v) => { nstate.particle.kind = v; },
+      (id) => iconState({ bg: '#172c40', particle: { kind: id, count: 7, color: ICON_SAKURA.includes(id) ? IC.sakura : ICON_SILVER.includes(id) ? IC.silver : IC.hi } })),
+    pair(color('색', () => nstate.particle.color, (v) => { nstate.particle.color = v; }), range('개수', 0, 60, 1, () => nstate.particle.count, (v) => { nstate.particle.count = v; }, 'count')), ...areaPick(nstate.particle));
+
+  // 크기 바꾸기: 지금 값과 맡겨 둔 값을 맞바꾼다
+  const swapSize = (size) => {
+    if (size === nstate.size) return;
+    const o = nstate.other, c = nstate.caption, now = { offsetX: nstate.offsetX, offsetY: nstate.offsetY, zoom: nstate.zoom, x: c.x, y: c.y, k: c.k };
+    Object.assign(nstate, { size, offsetX: o.offsetX, offsetY: o.offsetY, zoom: o.zoom }); Object.assign(c, { x: o.x, y: o.y, k: o.k }); Object.assign(o, now);
+  };
+  document.querySelectorAll('#nsizes button').forEach((b) => { b.onclick = () => { if (saving) return; swapSize(b.dataset.size); nhov = false; changed(true); }; });
+  syncers.push(() => {
+    const T = NB[nstate.size]; if (ncv.width !== T.w || ncv.height !== T.h) { ncv.width = T.w; ncv.height = T.h; }
+    ncv.classList.toggle('float', nstate.size === 'float');
+    document.querySelectorAll('#nsizes button').forEach((b) => { const on = b.dataset.size === nstate.size; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('saveN').disabled = saving || !img; $('lockN').hidden = !!img; $('lockN').textContent = '먼저 이미지나 움짤을 넣어 주세요';
+  });
+
+  // 끌기: 자막 위면 자막, 아니면 이미지 (손가락은 자막만). 휠은 이미지 크기
+  const nPoint = (e) => { const r = ncv.getBoundingClientRect(), T = NB[nstate.size]; return { px: (e.clientX - r.left) / r.width * T.w, py: (e.clientY - r.top) / r.height * T.h, k: T.w / r.width, T }; };
+  const nHit = (e) => { const p = nPoint(e), b = ncap(); return hit(b, p.px, p.py, (e.pointerType === 'touch' ? 12 : 4) * p.k) ? b : null; };
+  ncv.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const b = nHit(e); if (!b && e.pointerType === 'touch') return;
+    try { ncv.setPointerCapture(e.pointerId); } catch (err) { return; }
+    const T = NB[nstate.size];
+    ndr = b ? { cap: true, x: e.clientX, y: e.clientY, cx: (b.x + b.w / 2) / T.w, cy: nstate.caption.y, half: Math.min(0.5, b.w / 2 / T.w) } : { x: e.clientX, y: e.clientY, ox: nstate.offsetX, oy: nstate.offsetY };
+    nhov = !!b;
+  });
+  ncv.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.touches.length === 1 && nHit({ clientX: t.clientX, clientY: t.clientY, pointerType: 'touch' })) e.preventDefault(); }, { passive: false });
+  ncv.addEventListener('pointermove', (e) => {
+    if (!ndr) { if (e.pointerType === 'touch') return; const on = !!nHit(e); ncv.style.cursor = on ? 'grab' : ''; if (on !== nhov) { nhov = on; bdirty = true; } return; }
+    const { k, T } = nPoint(e), dx = (e.clientX - ndr.x) * k, dy = (e.clientY - ndr.y) * k; bdirty = true;
+    if (ndr.cap) { nstate.caption.x = clampN(ndr.cx + dx / T.w, ndr.half, 1 - ndr.half); nstate.caption.y = clampN(ndr.cy + dy / T.h, 0.1, 0.95); }
+    else { nstate.offsetX = clampN(ndr.ox + dx / T.w, -1, 1); nstate.offsetY = clampN(ndr.oy + dy / T.h, -1, 1); }
+    live();
+  });
+  const nDone = () => { if (ndr) { commit(); ndr = null; syncers.forEach((f) => f()); } };
+  ncv.addEventListener('pointerup', nDone); ncv.addEventListener('pointercancel', nDone);
+  ncv.addEventListener('pointerleave', () => { if (!ndr && nhov) { nhov = false; bdirty = true; } });
+  ncv.addEventListener('wheel', (e) => { e.preventDefault(); nstate.zoom = clampN(nstate.zoom * Math.exp(-e.deltaY * 0.0015), 0.5, 3); bdirty = true; syncers.forEach((f) => f()); commitSoon(); }, { passive: false });
+
+  let bannerUrl = '';
+  $('saveN').onclick = async () => {
+    if (!img || saving) return;
+    saving = true; syncers.forEach((f) => f());
+    const out = $('saveTextN'), snapN = JSON.parse(JSON.stringify(nstate)), bmp = img.bitmaps[0], T = NB[snapN.size];
+    if (bannerUrl) URL.revokeObjectURL(bannerUrl); bannerUrl = '';
+    out.className = ''; out.textContent = '만드는 중…';
+    try {
+      await fontsReady([snapN.caption.font]);
+      const cv = h('canvas', { width: T.w, height: T.h }); drawBanner(cv.getContext('2d'), bmp, snapN);
+      const r = await fitImage(cv, NB.maxBytes), name = 'banner_' + snapN.size + '.' + r.ext;
+      bannerUrl = URL.createObjectURL(r.blob);
+      const a = h('a', { href: bannerUrl, download: name }); document.body.append(a); a.click(); a.remove();
+      out.replaceChildren('저장했어요: ', h('a', { href: bannerUrl, download: name, textContent: name + ' 내려받기' }), ` ${T.w}×${T.h}px · ${(r.blob.size / 1024).toFixed(0)}KB` + (r.overLimit ? ' — 200KB보다 커요.' : ''));
+      out.className = r.overLimit ? 'warn' : '';
+    } catch (e) { out.textContent = '저장 중 문제가 생겼어요. 다시 시도해 주세요.'; out.className = 'warn'; }
+    saving = false; syncers.forEach((f) => f());
+  };
   host = $('controls'); changed();
   const decNote = () => { $('decNote').hidden = typeof ImageDecoder !== 'undefined'; }; // 파이어폭스·사파리 안내
   decNote(); layout();
 
   function layout() {
-    const bal = mode === 'balloon';
+    const bal = mode === 'balloon', ban = mode === 'banner', pro = mode === 'profile';
     document.querySelectorAll('.tab').forEach((b) => { const on = b.dataset.mode === mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
-    $('actsP').hidden = bal; $('actsB').hidden = !bal; $('controls').hidden = $('saveBox').hidden = bal; $('controlsB').hidden = $('saveBoxB').hidden = !bal;
+    $('actsP').hidden = !pro; $('actsB').hidden = !bal; $('actsN').hidden = !ban; $('controls').hidden = $('saveBox').hidden = !pro; $('controlsB').hidden = $('saveBoxB').hidden = !bal; $('controlsN').hidden = $('saveBoxN').hidden = !ban;
     $('lock').hidden = !!img; $('lock').textContent = '먼저 이미지나 움짤을 넣어 주세요';
-    updateBtns(); $('drop').hidden = !!img; $('view').hidden = $('hint').hidden = bal || !img; $('bview').hidden = $('bhint').hidden = !bal || !img;
+    updateBtns(); $('drop').hidden = !!img; $('view').hidden = $('hint').hidden = !pro || !img; $('bview').hidden = $('bhint').hidden = !bal || !img; $('nview').hidden = $('nhint').hidden = !ban || !img;
   }
   document.querySelectorAll('.tab').forEach((b) => {
     b.onclick = () => { if (saving) { setStatus('저장 중이라 탭을 바꿀 수 없어요. 끝나면 바꿀 수 있어요.', true); return; } const ae = document.activeElement; if (commitTimer || (ae && ae.matches && ae.matches('input[type=text]'))) commit(); mode = b.dataset.mode; if (mode === 'balloon' && fontState.jua !== 'fail') useFont('jua'); layout(); changed(); };
@@ -490,10 +580,10 @@
 
   // ---------- 설정 기억 · 되돌리기 ----------
   // 탭마다 따로 50칸까지 기록한다 (사진·저장 상태·탭은 건드리지 않고, 설정 글자만 둔다). 설정은 localStorage 한 키에 0.5초 모아서 저장
-  const tabState = () => (mode === 'balloon' ? bstate : state), snap = (o) => JSON.stringify(o);
-  const DEF = { profile: snap(state), balloon: snap(bstate) };
+  const tabState = () => (mode === 'balloon' ? bstate : mode === 'banner' ? nstate : state), snap = (o) => JSON.stringify(o);
+  const DEF = { profile: snap(state), balloon: snap(bstate), banner: snap(nstate) };
   const store = (fn) => { try { fn(localStorage); } catch (e) { /* 저장소가 막혀도 편집은 그대로 된다 */ } };
-  function saveNow() { clearTimeout(saveTimer); saveTimer = 0; store((ls) => ls.setItem(SettingsStore.KEY, SettingsStore.serialize(state, bstate))); }
+  function saveNow() { clearTimeout(saveTimer); saveTimer = 0; store((ls) => ls.setItem(SettingsStore.KEY, SettingsStore.serialize(state, bstate, nstate))); }
   function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); }
   function updateBtns() { const h0 = hist[mode]; if (!h0) return; $('undo').disabled = !h0.canUndo(); $('redo').disabled = !h0.canRedo(); }
   function commit() { clearTimeout(commitTimer); commitTimer = 0; hist[mode].push(snap(tabState())); updateBtns(); saveSoon(); }
@@ -507,21 +597,22 @@
   }
   let startSaved = null;
   store((ls) => { startSaved = SettingsStore.parse(ls.getItem(SettingsStore.KEY), validateState, BASE_STATE); });
-  if (startSaved) { if (startSaved.profile) SettingsStore.fill(state, startSaved.profile); if (startSaved.balloon) SettingsStore.fill(bstate, startSaved.balloon); state.mode = 'profile'; }
-  [state, bstate].forEach((t) => { if (t.caption.text) useFont(t.caption.font); });
+  if (startSaved) { if (startSaved.profile) SettingsStore.fill(state, startSaved.profile); if (startSaved.balloon) SettingsStore.fill(bstate, startSaved.balloon); if (startSaved.banner) SettingsStore.fill(nstate, startSaved.banner); state.mode = 'profile'; }
+  [state, bstate, nstate].forEach((t) => { if (t.caption.text) useFont(t.caption.font); });
   syncers.push(() => { // 되돌리기·불러오기로 글자가 바뀌면 입력칸도 맞춘다 (같을 땐 건드리지 않아 입력 중 커서가 안 튄다)
     if (txt.value !== state.caption.text) txt.value = state.caption.text;
     if (btxt.value !== bstate.caption.text) btxt.value = bstate.caption.text;
     if (numIn.value !== bstate.number.text) numIn.value = bstate.number.text;
+    if (ntxt.value !== nstate.caption.text) ntxt.value = nstate.caption.text;
   });
-  hist.profile = SettingsStore.createHistory(snap(state)); hist.balloon = SettingsStore.createHistory(snap(bstate));
+  hist.profile = SettingsStore.createHistory(snap(state)); hist.balloon = SettingsStore.createHistory(snap(bstate)); hist.banner = SettingsStore.createHistory(snap(nstate));
   changed(); updateBtns();
   $('undo').onclick = () => go(-1);
   $('redo').onclick = () => go(1);
   $('resetAll').onclick = () => {
     clearTimeout(commitTimer); commitTimer = 0; clearTimeout(saveTimer); saveTimer = 0;
-    SettingsStore.fill(state, JSON.parse(DEF.profile)); SettingsStore.fill(bstate, JSON.parse(DEF.balloon)); bhov = false;
-    hist.profile.push(snap(state)); hist.balloon.push(snap(bstate)); store((ls) => ls.removeItem(SettingsStore.KEY));
+    SettingsStore.fill(state, JSON.parse(DEF.profile)); SettingsStore.fill(bstate, JSON.parse(DEF.balloon)); SettingsStore.fill(nstate, JSON.parse(DEF.banner)); bhov = nhov = false;
+    hist.profile.push(snap(state)); hist.balloon.push(snap(bstate)); hist.banner.push(snap(nstate)); store((ls) => ls.removeItem(SettingsStore.KEY));
     changed(); updateBtns(); if (!saving) setStatus('설정을 처음 상태로 돌렸어요. 이미지는 그대로예요.');
   };
   document.addEventListener('keydown', (e) => {

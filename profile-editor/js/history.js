@@ -19,7 +19,7 @@ const SettingsStore = (() => {
     }
     return target;
   }
-  const serialize = (profile, balloon) => JSON.stringify({ v: 1, profile, balloon });
+  const serialize = (profile, balloon, banner) => JSON.stringify({ v: 1, profile, balloon, banner });
   const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
   // 막대 범위 밖 값은 거른다. validateState 는 프로필 모양이라 풍선은 빠진 칸을 기본값으로 채워서 검사한다
   // 막대 범위는 app.js 의 막대 정의와 같게 둔다 (확대 프로필 0.5~3 / 풍선 0.3~3, 두께 2~24, 개수 0~60, 자막 높이 0.1~0.95)
@@ -38,7 +38,13 @@ const SettingsStore = (() => {
       const m = Object.assign(JSON.parse(JSON.stringify(base)), { offsetX: b.offsetX, offsetY: b.offsetY, zoom: b.zoom, particle: b.particle, caption: b.caption }), n = b.number;
       if (!validateState(m).length && !extra(m, 12, 0.3, false) && colorsOk(m, false) && numberOk(n)) out.balloon = b;
     }
-    return out.profile || out.balloon ? out : null;
+    const n = o.banner;
+    if (n && typeof n === 'object' && n.caption && n.particle && n.frame && n.other) {
+      const m = Object.assign(JSON.parse(JSON.stringify(base)), { offsetX: n.offsetX, offsetY: n.offsetY, zoom: n.zoom, bg: n.bg, particle: n.particle, caption: n.caption }), q = n.other;
+      if (!validateState(m).length && !extra(m, 20, 0.5, false) && colorsOk(m, false) && hexOk(n.bg) && hexOk(n.frame.color) && num(n.frame.width, 0, 12)
+        && (n.size === 'bottom' || n.size === 'float') && num(q.offsetX, -1, 1) && num(q.offsetY, -1, 1) && num(q.zoom, 0.5, 3) && num(q.x, 0, 1) && num(q.y, 0.1, 0.95) && num(q.k, 0.5, 2)) out.banner = n;
+    }
+    return out.profile || out.balloon || out.banner ? out : null;
   }
   return { KEY, CAP, createHistory, fill, serialize, parse };
 })();

@@ -106,7 +106,7 @@ const TEXT_FX = (() => {
   }
 
   // 글자 크기를 폭에 맞게 줄이되 size 의 0.09 아래로는 안 내린다 (그보다 길면 양쪽이 잘린다)
-  const capFs = (fs, total, limit, size) => Math.max(Math.round(size * 0.09), Math.floor(fs * limit / total));
+  const capFs = (fs, total, limit, size) => Math.max(Math.min(fs, Math.round(size * 0.09)), Math.floor(fs * limit / total));
   // 이 자막이 최소 글자 크기로도 안 들어가 잘리는지 (입력할 때만 부르는 측정)
   function captionCut(ctx, size, cap) {
     const chars = Array.from((cap.text || '').trim()); if (!chars.length) return false;
