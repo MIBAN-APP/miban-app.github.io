@@ -51,7 +51,7 @@
       { "version": "1.0", "date": "2026-12-09", "items": ["웹에서 바로 쓰는 프로필 편집기를 열었어요","풍선 숫자를 SOOP 가이드 글꼴(배민 주아)로 그려요"] }
     ],
     "platform": "웹 브라우저 · PC와 휴대폰",
-    "note": "설치 없이 웹에서 바로 제작.",
+    "note": "설치 없이 웹에서 바로 제작",
     "screenshots": [
       "assets/miban-tool-profile.webp",
       "assets/miban-tool-balloon.webp",
