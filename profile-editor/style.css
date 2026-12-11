@@ -161,6 +161,14 @@ input[type=file]::file-selector-button { min-height: 40px; margin-right: 10px; p
 #banner.float { height: min(300px, 36vh); width: auto; } /* 80px 은 너무 작아 키워 보여 주되, 미리보기 칸 안에 다 들어오게 */
 @media (max-width: 720px) { #banner { touch-action: pan-y; } }
 
+/* 이미지를 넣기 전: 빈 틀은 점선 + 누를 수 있게, 설정은 흐리게 */
+.noimg #bcanvases canvas, .noimg #banner { cursor: pointer; border: 2px dashed var(--gold); }
+.noimg #banner { background: var(--bg) conic-gradient(var(--check1) 25%, var(--check2) 0 50%, var(--check1) 0 75%, var(--check2) 0) 0 0 / 20px 20px; }
+#stage.noimg #bview.over canvas, #stage.noimg #nview.over canvas { filter: brightness(1.45); }
+.noimg #bview::before, .noimg #nview::before { content: "빈 칸을 누르거나 파일을 끌어다 놓으면 바로 올라가요"; font-size: .85rem; color: var(--dim); text-align: center; }
+#panel .off { opacity: .4; pointer-events: none; user-select: none; }
+#needImg { text-align: center; }
+
 #credits { flex: none; padding: 4px 20px 10px; font-size: .8rem; color: var(--dim); text-align: center; line-height: 1.5; }
 #credits .copy { margin-bottom: 2px; }
 #credits::before { content: "✦"; display: block; color: var(--gold); line-height: 1.2; }

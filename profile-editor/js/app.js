@@ -246,8 +246,9 @@
   document.addEventListener('click', (e) => document.querySelectorAll('.help[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; })); // 바깥을 누르면 ? 안내 닫기
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.help[open]').forEach((d) => { d.open = false; }); }); // ? 안내를 Esc 로 닫기
   $('drop').onclick = () => input.click();
+  for (const id of ['bmobile', 'bpc', 'banner']) $(id).addEventListener('click', () => { if (!img) input.click(); }); // 빈 틀
   $('drop').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } };
-  const stage = $('stage'), over = (on) => { $('drop').classList.toggle('over', on); $('view').classList.toggle('over', on); };
+  const stage = $('stage'), over = (on) => { for (const id of ['drop', 'view', 'bview', 'nview']) $(id).classList.toggle('over', on); };
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => e.preventDefault());
   stage.addEventListener('dragover', (e) => { e.preventDefault(); over(true); });
@@ -406,7 +407,7 @@
   const nPoint = (e) => { const r = ncv.getBoundingClientRect(), T = NB[nstate.size]; return { px: (e.clientX - r.left) / r.width * T.w, py: (e.clientY - r.top) / r.height * T.h, k: T.w / r.width, T }; };
   const nHit = (e) => { const p = nPoint(e), b = ncap(); return hit(b, p.px, p.py, (e.pointerType === 'touch' ? 12 : 4) * p.k) ? b : null; };
   ncv.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !img) return;
     const b = nHit(e); if (!b && e.pointerType === 'touch') return;
     try { ncv.setPointerCapture(e.pointerId); } catch (err) { return; }
     const T = NB[nstate.size];
@@ -415,7 +416,7 @@
   });
   ncv.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.touches.length === 1 && nHit({ clientX: t.clientX, clientY: t.clientY, pointerType: 'touch' })) e.preventDefault(); }, { passive: false });
   ncv.addEventListener('pointermove', (e) => {
-    if (!ndr) { if (e.pointerType === 'touch') return; const on = !!nHit(e); ncv.style.cursor = on ? 'grab' : ''; if (on !== nhov) { nhov = on; bdirty = true; } return; }
+    if (!ndr) { if (e.pointerType === 'touch' || !img) return; const on = !!nHit(e); ncv.style.cursor = on ? 'grab' : ''; if (on !== nhov) { nhov = on; bdirty = true; } return; }
     const { k, T } = nPoint(e), dx = (e.clientX - ndr.x) * k, dy = (e.clientY - ndr.y) * k; bdirty = true;
     if (ndr.cap) { nstate.caption.x = clampN(ndr.cx + dx / T.w, ndr.half, 1 - ndr.half); nstate.caption.y = clampN(ndr.cy + dy / T.h, 0.1, 0.95); }
     else { nstate.offsetX = clampN(ndr.ox + dx / T.w, -1, 1); nstate.offsetY = clampN(ndr.oy + dy / T.h, -1, 1); }
@@ -424,7 +425,7 @@
   const nDone = () => { if (ndr) { commit(); ndr = null; syncers.forEach((f) => f()); } };
   ncv.addEventListener('pointerup', nDone); ncv.addEventListener('pointercancel', nDone);
   ncv.addEventListener('pointerleave', () => { if (!ndr && nhov) { nhov = false; bdirty = true; } });
-  ncv.addEventListener('wheel', (e) => { e.preventDefault(); nstate.zoom = clampN(nstate.zoom * Math.exp(-e.deltaY * 0.0015), 0.5, 3); bdirty = true; syncers.forEach((f) => f()); commitSoon(); }, { passive: false });
+  ncv.addEventListener('wheel', (e) => { if (!img) return; e.preventDefault(); nstate.zoom = clampN(nstate.zoom * Math.exp(-e.deltaY * 0.0015), 0.5, 3); bdirty = true; syncers.forEach((f) => f()); commitSoon(); }, { passive: false });
 
   let bannerUrl = '';
   $('saveN').onclick = async () => {
@@ -453,7 +454,11 @@
     document.querySelectorAll('.tab').forEach((b) => { const on = b.dataset.mode === mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
     $('actsP').hidden = !pro; $('actsB').hidden = !bal; $('actsN').hidden = !ban; $('controls').hidden = $('saveBox').hidden = !pro; $('controlsB').hidden = $('saveBoxB').hidden = !bal; $('controlsN').hidden = $('saveBoxN').hidden = !ban;
     $('lock').hidden = !!img; $('lock').textContent = '먼저 이미지나 움짤을 넣어 주세요';
-    updateBtns(); $('drop').hidden = !!img; $('view').hidden = $('hint').hidden = !pro || !img; $('bview').hidden = $('bhint').hidden = !bal || !img; $('nview').hidden = $('nhint').hidden = !ban || !img;
+    updateBtns(); $('drop').hidden = !!img; $('view').hidden = $('hint').hidden = !pro || !img; $('bview').hidden = !bal; $('bhint').hidden = !bal || !img; $('nview').hidden = !ban; $('nhint').hidden = !ban || !img;
+    // 이미지를 넣기 전: 풍선·배너는 빈 틀을 보여 주고(누르면 파일 고르기), 설정은 흐리게 잠근다
+    if (!pro) $('drop').hidden = true;
+    $('stage').classList.toggle('noimg', !img); $('needImg').hidden = !!img; $('pick').textContent = img ? '이미지 바꾸기' : '이미지 넣기';
+    for (const id of ['controls', 'controlsB', 'controlsN']) { $(id).inert = !img; $(id).classList.toggle('off', !img); }
   }
   document.querySelectorAll('.tab').forEach((b) => {
     b.onclick = () => { if (saving) { setStatus('저장 중이라 탭을 바꿀 수 없어요. 끝나면 바꿀 수 있어요.', true); return; } const ae = document.activeElement; if (commitTimer || (ae && ae.matches && ae.matches('input[type=text]'))) commit(); mode = b.dataset.mode; if (mode === 'balloon' && fontState.jua !== 'fail') useFont('jua'); layout(); changed(); };
@@ -480,7 +485,7 @@
     const done = (e) => { if (ndrag || cdrag || pdrag) commit(); ndrag = false; cdrag = null; pdrag = null; cv.style.cursor = ''; syncers.forEach((f) => f());
       if (e.type === 'pointerup' && e.pointerType !== 'touch') { const h0 = bHit(e, target), on = h0 === 'num' ? 'num' : h0 ? 'cap' : false; if (on) cv.style.cursor = 'grab'; bhov = on; bdirty = true; } }; // 끝난 자리에서 호버를 다시 잰다
     cv.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || !img) return;
       const b = bHit(e, target);
       if (!b && e.pointerType === 'touch') return; // 빈 곳은 페이지 스크롤
       try { cv.setPointerCapture(e.pointerId); } catch (err) { return; }
@@ -500,13 +505,13 @@
         const T = BL[target], a = T.area, k = T.w / cv.getBoundingClientRect().width; bdirty = true;
         bstate.caption.x = clampN(cdrag.cx + (e.clientX - cdrag.x) * k / a.w, cdrag.half, 1 - cdrag.half); bstate.caption.y = clampN(cdrag.cy + (e.clientY - cdrag.y) * k / a.h, 0.1, 0.95); live(); return;
       }
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch' || !img) return;
       const h0 = bHit(e, target), on = h0 === 'num' ? 'num' : h0 ? 'cap' : false; cv.style.cursor = on ? 'grab' : 'move'; if (on !== bhov) { bhov = on; bdirty = true; }
     });
     cv.addEventListener('pointerup', done);
     cv.addEventListener('pointercancel', done);
     cv.addEventListener('pointerleave', () => { if (!cdrag && bhov) { bhov = false; bdirty = true; } });
-    cv.addEventListener('wheel', (e) => { e.preventDefault(); bstate.zoom = Math.max(0.3, Math.min(3, bstate.zoom * Math.exp(-e.deltaY * 0.0015))); bdirty = true; syncers.forEach((f) => f()); commitSoon(); }, { passive: false });
+    cv.addEventListener('wheel', (e) => { if (!img) return; e.preventDefault(); bstate.zoom = Math.max(0.3, Math.min(3, bstate.zoom * Math.exp(-e.deltaY * 0.0015))); bdirty = true; syncers.forEach((f) => f()); commitSoon(); }, { passive: false });
   });
 
   let balloonUrls = [];
