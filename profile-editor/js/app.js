@@ -336,7 +336,7 @@
     syncSaveB();
   });
   host.append(
-    h('p', { className: 'note' }, '숫자는 SOOP 가이드 글꼴(배민 주아체)로 그려지고, 크기·색·테두리는 규격으로 고정돼요.'),
+    h('p', { className: 'note' }, '별풍선 숫자는 SOOP 가이드 글꼴(배민 주아체)로 그려지고, 크기·색·테두리는 규격으로 고정돼요.'),
     fontNote);
   section('이미지', '크기와 위치 맞추기', true,
     range('확대', 0.3, 3, 0.01, () => bstate.zoom, (v) => { bstate.zoom = v; }, 'zoom'),
