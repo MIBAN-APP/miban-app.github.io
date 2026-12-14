@@ -211,3 +211,9 @@ footer a:hover { color: var(--gold); }
 /* 문의 카드: 디스코드·SOOP 브랜드 색을 사이트 톤에 섞음 */
 #discord { --cloth: #333a83; }
 #soop { --cloth: #0d4b7e; }
+
+/* 홈 오른쪽 아래 세로 문구 */
+.slogan { position: fixed; right: 36px; bottom: 80px; margin: 0; padding-right: 14px; writing-mode: vertical-rl; font: 1.2rem var(--serif); letter-spacing: .35em; color: var(--gold); border-right: 1px solid rgb(217 189 122 / .5); }
+@media (max-width: 720px) { .slogan { right: 12px; bottom: 72px; padding-right: 8px; font-size: .9rem; letter-spacing: .25em; } }
+/* 홈 아이콘 높이를 MIBAN APP 대문자 높이에 맞춤 */
+.brand svg, .brand:hover svg { width: 1.08em; height: 1.08em; translate: 0 -.04em; }
