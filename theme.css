@@ -212,8 +212,24 @@ footer a:hover { color: var(--gold); }
 #discord { --cloth: #333a83; }
 #soop { --cloth: #0d4b7e; }
 
-/* 홈 오른쪽 아래 세로 문구 */
-.slogan { position: fixed; right: 36px; bottom: 80px; margin: 0; padding-right: 14px; writing-mode: vertical-rl; font: 1.2rem var(--serif); letter-spacing: .35em; color: var(--gold); border-right: 1px solid rgb(217 189 122 / .5); }
-@media (max-width: 720px) { .slogan { right: 12px; bottom: 72px; padding-right: 8px; font-size: .9rem; letter-spacing: .25em; } }
+/* 홈 세로 문구: 지구본(globe.js 의 --gx --gy --gr) 오른쪽 곁.
+   한 바퀴 14.2초: 별똥별 도착(2초) → 불꽃이 내려가며 글자가 나타남 → 빛 한 번 → 위부터 사라짐 → 별똥별이 지구본으로(globe.js 의 caught).
+   아래 %와 globe.js 의 초는 함께 고친다. */
+.slogan { position: fixed; left: min(calc(var(--gx, 50vw) + var(--gr, 40vmin) * 1.1), calc(100% - 78px)); bottom: 80px; margin: 0; writing-mode: vertical-rl; font: 14px var(--serif); letter-spacing: .3em; color: transparent; background: linear-gradient(180deg, transparent 45%, #fff 50%, transparent 55%) 0 100% / 100% 300%, linear-gradient(180deg, var(--gold) 0 33.3%, #fff6d8 37%, #fff 40%, transparent 40.1%) 0 60% / 100% 300%; -webkit-background-clip: text; background-clip: text; animation: burn 14.2s linear infinite, gone 14.2s linear infinite; }
+@media (max-width: 720px) { .slogan { left: auto; right: 20px; bottom: 72px; letter-spacing: .22em; } }
+@keyframes burn { 0%, 14.08% { background-position: 0 82.5%, 0 60%; } 35.21% { background-position: 0 82.5%, 0 10%; } 39.44% { background-position: 0 72.5%, 0 0; } 62.68%, 100% { background-position: 0 17.5%, 0 0; } }
+@keyframes gone { 0%, 62.68% { clip-path: inset(-60px -60px -60px -60px); } 65.85% { clip-path: inset(0% -60px -60px -60px); } 86.97%, 100% { clip-path: inset(100% -60px -60px -60px); } }
+/* 도화선 불꽃: 가운데 점과 빛살(i)·불티(b). 1px 옮기는 것은 한글 글자 중심에 맞춤 */
+.slogan::after { content: ""; position: absolute; top: -4px; right: calc(50% - 3px); width: 6px; height: 6px; margin-top: 1.5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, #fff6d8 45%, rgb(217 189 122 / .7) 60%, transparent 75%); box-shadow: 0 0 5px 1px rgb(255 240 194 / .5); animation: fuse-spark 14.2s linear infinite; }
+.sp { position: absolute; right: calc(50% - .5px); top: 0; width: 1px; height: 100%; z-index: 2; pointer-events: none; animation: track 14.2s linear infinite; }
+.slogan::after, .sp { translate: 1px 0; }
+@keyframes fuse-spark { 0%, 13.94% { top: -4px; opacity: 0; } 14.08% { top: -4px; opacity: 1; } 35.21% { top: calc(100% - 4px); opacity: 1; } 38.03%, 100% { top: calc(100% - 4px); opacity: 0; } }
+@keyframes track { 0%, 13.94% { transform: translateY(0); opacity: 0; } 14.08% { transform: translateY(0); opacity: 1; } 35.21% { transform: translateY(100%); opacity: 1; } 38.03%, 100% { transform: translateY(100%); opacity: 0; } }
+.sp i, .sp b { position: absolute; display: block; }
+.sp i { left: .5px; top: 0; height: 1px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent 20%, var(--c, #fff6d8)); animation: shoot var(--d) ease-out infinite; animation-delay: var(--w); }
+@keyframes shoot { from { transform: rotate(var(--a)) translateX(2px) scaleX(.3); width: var(--l); opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--l)) scaleX(1); width: var(--l); opacity: 0; } }
+.sp b { left: -1px; top: -1px; width: 2.5px; height: 2.5px; border-radius: 50%; background: var(--c, #fff); box-shadow: 0 0 4px var(--c, #fff); animation: fall var(--d) ease-in infinite; animation-delay: var(--w); }
+@keyframes fall { 0% { translate: 0 0; opacity: 1; } 45% { translate: calc(var(--x) * .7) var(--up); opacity: 1; } 100% { translate: var(--x) 14px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .slogan { animation: none; background-position: 0 100%, 0 0; } .slogan::after, .sp { display: none; } }
 /* 홈 아이콘 높이를 MIBAN APP 대문자 높이에 맞춤 */
 .brand svg, .brand:hover svg { width: 1.08em; height: 1.08em; translate: 0 -.04em; }

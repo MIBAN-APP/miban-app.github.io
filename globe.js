@@ -132,6 +132,63 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     g.beginPath(); g.arc(front[0], front[1], 1.4, 0, 2 * Math.PI); g.fill();
   }
 
+  // 문구가 받는 별똥별: 지구본 위 아무 곳에서 흘러와 문구로 내려앉아 도화선이 되고, 글자가 다 사라지는 끝에서 다시 피어올라 지구본으로 돌아간다. 시간은 글자 애니메이션(14.2초)에 맞춘다
+  const luck = Math.random() * 1000; // 접속할 때마다 다른 순서
+  function caught(at, spin) {
+    const el = document.querySelector(".slogan"), burn = el?.getAnimations().find((a) => a.animationName === "burn");
+    if (!burn) return;
+    const now = (burn.currentTime % 14200) / 1000, n = Math.floor(burn.currentTime / 14200);
+    const b = el.getBoundingClientRect(), x = b.left + b.width / 2 + 1, top = b.top + 0.5, bottom = b.bottom + 0.5, v = b.height / 3;
+    const sp = (lon, lat) => at([lon - spin, lat]).slice(0, 2);
+    const r = (k) => random(luck + n * 11 + k);
+    const bez = (P, u) => [0, 1].map((i) => (1 - u) ** 3 * P[0][i] + 3 * (1 - u) ** 2 * u * P[1][i] + 3 * (1 - u) * u * u * P[2][i] + u ** 3 * P[3][i]);
+    let pos, alpha, head;
+    if (now < 2.5) { // 날아와 앉기: 어디서 오든 마지막은 위에서 아래로, 끝 속도는 도화선 속도
+      const P = [sp(-1.2 + 2.4 * r(1), -0.7 + 1.6 * r(2)), sp(-1.2 + 2.4 * r(3), -0.6 + 1.4 * r(4)), [x, top - 70 - 80 * r(5)], [x, top]];
+      const end = (v * 2) / (3 * (top - P[2][1]));
+      pos = (s) => {
+        if (s < 0) return null;
+        if (s > 2) return [x, top + v * (s - 2)];
+        const k = s / 2;
+        return bez(P, k + k * (1 - k) ** 2 + (end - 1) * k * k * (k - 1));
+      };
+      alpha = now < 0.3 ? now / 0.3 : now > 2 ? 1 - (now - 2) / 0.5 : 1;
+      head = 1.4 + 1.6 * Math.min(1, now / 2);
+    } else if (now >= 12.15 && now < 14.15) { // 마지막 글자가 사라지며 지구본으로
+      // 처음 튀어 나가는 방향·거리, 지나는 곳, 도착하는 곳 모두 무작위
+      const way = 2 * Math.PI * r(5.5), far = 50 + 110 * r(10);
+      const P = [[x, bottom], [x + Math.cos(way) * far, Math.min(innerHeight - 12, bottom + Math.sin(way) * far)], sp(-1.3 + 2.6 * r(6), -1 + 2 * r(7)), sp(-1.3 + 2.6 * r(8), -0.9 + 1.9 * r(9))];
+      const start = (v * 2) / (3 * far);
+      pos = (s) => { const k = Math.max(0, s - 12.15) / 2; return bez(P, start * k + (1 - start) * k * k); };
+      alpha = now < 12.45 ? (now - 12.15) / 0.3 : now > 13.45 ? (14.15 - now) / 0.7 : 1;
+      head = 3 - 0.8 * (now - 12.15);
+    } else return;
+    const pts = [];
+    for (let i = 0; i <= 18; i++) { const q = pos(now - (18 - i) * 0.028); if (q) pts.push(q); }
+    if (pts.length < 2) return;
+    const tail = pts[0], front = pts[pts.length - 1];
+    const left = [], right = [];
+    pts.forEach((q, i) => {
+      const from = pts[Math.max(0, i - 1)], to = pts[Math.min(pts.length - 1, i + 1)];
+      const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, half = 1.2 * (i / (pts.length - 1));
+      const nx = (-(to[1] - from[1]) / len) * half, ny = ((to[0] - from[0]) / len) * half;
+      left.push([q[0] + nx, q[1] + ny]);
+      right.unshift([q[0] - nx, q[1] - ny]);
+    });
+    // 도화선 불꽃과 같은 색: 금색 꼬리, 크림색 머리, 따뜻한 빛무리
+    const shade = g.createLinearGradient(tail[0], tail[1], front[0], front[1]);
+    shade.addColorStop(0, "rgba(217,189,122,0)");
+    shade.addColorStop(1, "rgba(255,246,216,.9)");
+    g.globalAlpha = alpha;
+    g.fillStyle = shade;
+    g.beginPath();
+    for (const [px, py] of left.concat(right)) g.lineTo(px, py);
+    g.fill();
+    g.drawImage(halo, front[0] - 9, front[1] - 9, 18, 18);
+    g.fillStyle = "#fff6d8";
+    g.beginPath(); g.arc(front[0], front[1], head, 0, 2 * Math.PI); g.fill();
+  }
+
   // 별 주위의 은은한 빛(한 번 그려 두고 재사용)
   const halo = document.createElement("canvas");
   halo.width = halo.height = 64;
@@ -232,7 +289,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     if (p0 < 1) dust(p0);
     shine(ms, at);
     g.lineWidth = 1;
-    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); petals(ms); }
+    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); petals(ms); caught(at, spin); }
   }
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
