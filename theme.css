@@ -148,7 +148,7 @@ footer::before { content: "✦"; display: block; color: var(--gold); }
 .cover { gap: 10px; }
 .cover .cover-name, #help .cover h2.cover-name { max-width: 110px; text-align: center; white-space: normal; margin: 0; line-height: 1.5; font-size: .95rem; color: var(--text); }
 /* 새 버전 표시와 바뀐 점 */
-.new-badge { display: inline-block; margin-left: 6px; font-family: var(--serif); font-size: 1rem; letter-spacing: .02em; color: transparent; background: linear-gradient(100deg, var(--gold) 40%, #fff 50%, var(--gold) 60%) 100% 0 / 300% 100%; background-clip: text; animation: update-shine 2.4s ease-in-out infinite; }
+.new-badge { display: inline-block; margin-left: 6px; font-family: var(--serif); font-size: 1rem; letter-spacing: .02em; color: transparent; background: linear-gradient(100deg, var(--gold) 40%, #fff 50%, var(--gold) 60%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: update-shine 2.4s ease-in-out infinite; }
 @keyframes update-shine { 60%, 100% { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .new-badge { animation: none; } }
 .changes { max-width: 620px; margin: 40px auto 0; padding-top: 22px; border-top: 1px solid var(--line); }
@@ -157,7 +157,7 @@ footer::before { content: "✦"; display: block; color: var(--gold); }
 .changes ul { margin: 0; padding-left: 20px; color: var(--dim); }
 #contact svg.icon { color: var(--gold); }
 /* 디스코드 이름과 업데이트된 앱 이름: "Update"와 같은 빛 효과 */
-#discord:not(.disabled) h3, #soop h3, .app.card.updated h3 { color: transparent; background: linear-gradient(100deg, var(--gold) 40%, #fff 50%, var(--gold) 60%) 100% 0 / 300% 100%; background-clip: text; animation: update-shine 2.4s ease-in-out infinite; }
+#discord:not(.disabled) h3, #soop h3, .app.card.updated h3 { color: transparent; background: linear-gradient(100deg, var(--gold) 40%, #fff 50%, var(--gold) 60%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: update-shine 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { #discord:not(.disabled) h3, #soop h3, .app.card.updated h3 { animation: none; } }
 /* 카드의 앱 이름은 띄어쓰기에서 두 줄로 (keep-all: 한글 이름은 글자 중간에서 끊지 않음) */
 .app.card h3, .cover .cover-name, #help .cover h2.cover-name { width: min-content; word-break: keep-all; white-space: normal; text-align: center; line-height: 1.4; }
@@ -220,16 +220,17 @@ footer a:hover { color: var(--gold); }
 @keyframes burn { 0%, 14.08% { background-position: 0 82.5%, 0 60%; } 35.21% { background-position: 0 82.5%, 0 10%; } 39.44% { background-position: 0 72.5%, 0 0; } 62.68%, 100% { background-position: 0 17.5%, 0 0; } }
 @keyframes gone { 0%, 62.68% { clip-path: inset(-60px -60px -60px -60px); } 65.85% { clip-path: inset(0% -60px -60px -60px); } 86.97%, 100% { clip-path: inset(100% -60px -60px -60px); } }
 /* 도화선 불꽃: 가운데 점과 빛살(i)·불티(b). 1px 옮기는 것은 한글 글자 중심에 맞춤 */
-.slogan::after { content: ""; position: absolute; top: -4px; right: calc(50% - 3px); width: 6px; height: 6px; margin-top: 1.5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, #fff6d8 45%, rgb(217 189 122 / .7) 60%, transparent 75%); box-shadow: 0 0 5px 1px rgb(255 240 194 / .5); animation: fuse-spark 14.2s linear infinite; }
 .sp { position: absolute; right: calc(50% - .5px); top: 0; width: 1px; height: 100%; z-index: 2; pointer-events: none; animation: track 14.2s linear infinite; }
-.slogan::after, .sp { translate: 1px 0; }
-@keyframes fuse-spark { 0%, 13.94% { top: -4px; opacity: 0; } 14.08% { top: -4px; opacity: 1; } 35.21% { top: calc(100% - 4px); opacity: 1; } 38.03%, 100% { top: calc(100% - 4px); opacity: 0; } }
-@keyframes track { 0%, 13.94% { transform: translateY(0); opacity: 0; } 14.08% { transform: translateY(0); opacity: 1; } 35.21% { transform: translateY(100%); opacity: 1; } 38.03%, 100% { transform: translateY(100%); opacity: 0; } }
+.sp::before { content: ""; position: absolute; left: -2.5px; top: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, #fff6d8 45%, rgb(217 189 122 / .7) 60%, transparent 75%); box-shadow: 0 0 5px 1px rgb(255 240 194 / .5); }
+.sp { translate: 1px 0; }
+/* 홈에서 별들이 지구본으로 모이는 중에 시작(intro.js 는 약 2.6초에 다 모인다) */
+.slogan, .sp { animation-delay: 1.5s; animation-fill-mode: backwards; }
+@keyframes track { 0%, 13.94% { transform: translateY(0); opacity: 0; visibility: hidden; } 14.08% { transform: translateY(0); opacity: 1; visibility: visible; } 35.21% { transform: translateY(100%); opacity: 1; visibility: visible; } 38.03%, 100% { transform: translateY(100%); opacity: 0; visibility: hidden; } }
 .sp i, .sp b { position: absolute; display: block; }
-.sp i { left: .5px; top: 0; height: 1px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent 20%, var(--c, #fff6d8)); animation: shoot var(--d) ease-out infinite; animation-delay: var(--w); }
-@keyframes shoot { from { transform: rotate(var(--a)) translateX(2px) scaleX(.3); width: var(--l); opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--l)) scaleX(1); width: var(--l); opacity: 0; } }
+.sp i { left: .5px; top: 0; height: 1px; width: var(--l); transform-origin: 0 50%; background: linear-gradient(90deg, transparent 20%, var(--c, #fff6d8)); animation: shoot var(--d) ease-out infinite; animation-delay: var(--w); }
+@keyframes shoot { from { transform: rotate(var(--a)) translateX(2px) scaleX(.3); opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--l)) scaleX(1); opacity: 0; } }
 .sp b { left: -1px; top: -1px; width: 2.5px; height: 2.5px; border-radius: 50%; background: var(--c, #fff); box-shadow: 0 0 4px var(--c, #fff); animation: fall var(--d) ease-in infinite; animation-delay: var(--w); }
 @keyframes fall { 0% { translate: 0 0; opacity: 1; } 45% { translate: calc(var(--x) * .7) var(--up); opacity: 1; } 100% { translate: var(--x) 14px; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .slogan { animation: none; background-position: 0 100%, 0 0; } .slogan::after, .sp { display: none; } }
+@media (prefers-reduced-motion: reduce) { .slogan { animation: none; background-position: 0 100%, 0 0; } .sp { display: none; } }
 /* 홈 아이콘 높이를 MIBAN APP 대문자 높이에 맞춤 */
 .brand svg, .brand:hover svg { width: 1.08em; height: 1.08em; translate: 0 -.04em; }

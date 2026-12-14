@@ -64,7 +64,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   const g = canvas.getContext("2d");
   const rad = Math.PI / 180, TILT = 23.4 * rad;
   const stars = SKY.map(([s, lines]) => [s.map(([ra, dec]) => [ra * 15 * rad, dec * rad]), lines]);
-  let w, h, r, cy, dot = 1; // dot: 좁은 화면에서는 별을 작게 해 드림캐처가 묻히지 않게
+  let w, h, r, cy, bar = 0, dot = 1; // dot: 좁은 화면에서는 별을 작게 해 드림캐처가 묻히지 않게
 
   // 흩날리는 벚꽃잎: 자리·속도는 번호로 정해 매번 같은 흐름
   const frac = (v) => v - Math.floor(v);
@@ -132,19 +132,27 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     g.beginPath(); g.arc(front[0], front[1], 1.4, 0, 2 * Math.PI); g.fill();
   }
 
+  // 다 모였을 때의 지구본 위 화면 자리. at() 은 모이는 동안 번호가 바뀌는 점을 매번 다른 곳에 두어 별똥별이 순간이동한다
+  function ball(lon, lat) {
+    const [x, y, z] = place(lon, lat, 0, TILT), s = 3.2 / (3.2 - z);
+    return [w / 2 + x * r * s, cy - y * r * s];
+  }
+
   // 문구가 받는 별똥별: 지구본 위 아무 곳에서 흘러와 문구로 내려앉아 도화선이 되고, 글자가 다 사라지는 끝에서 다시 피어올라 지구본으로 돌아간다. 시간은 글자 애니메이션(14.2초)에 맞춘다
   const luck = Math.random() * 1000; // 접속할 때마다 다른 순서
-  function caught(at, spin) {
+  function caught() {
     const el = document.querySelector(".slogan"), burn = el?.getAnimations().find((a) => a.animationName === "burn");
     if (!burn) return;
-    const now = (burn.currentTime % 14200) / 1000, n = Math.floor(burn.currentTime / 14200);
+    const run = burn.currentTime - burn.effect.getTiming().delay; // 시작 전 대기 시간은 뺀다
+    if (run < 0) return;
+    const now = (run % 14200) / 1000, n = Math.floor(run / 14200);
     const b = el.getBoundingClientRect(), x = b.left + b.width / 2 + 1, top = b.top + 0.5, bottom = b.bottom + 0.5, v = b.height / 3;
-    const sp = (lon, lat) => at([lon - spin, lat]).slice(0, 2);
+    const sp = (lon, lat) => ball(lon, lat);
     const r = (k) => random(luck + n * 11 + k);
     const bez = (P, u) => [0, 1].map((i) => (1 - u) ** 3 * P[0][i] + 3 * (1 - u) ** 2 * u * P[1][i] + 3 * (1 - u) * u * u * P[2][i] + u ** 3 * P[3][i]);
     let pos, alpha, head;
     if (now < 2.5) { // 날아와 앉기: 어디서 오든 마지막은 위에서 아래로, 끝 속도는 도화선 속도
-      const P = [sp(-1.2 + 2.4 * r(1), -0.7 + 1.6 * r(2)), sp(-1.2 + 2.4 * r(3), -0.6 + 1.4 * r(4)), [x, top - 70 - 80 * r(5)], [x, top]];
+      const P = [sp(-1.2 + 2.4 * r(1), -0.7 + 1.6 * r(2)), sp(-1.2 + 2.4 * r(3), -0.6 + 1.4 * r(4)), [x, Math.min(top - 20, Math.max(bar + 10, top - 70 - 80 * r(5)))], [x, top]] /* 위쪽 메뉴에 가리지 않게 */;
       const end = (v * 2) / (3 * (top - P[2][1]));
       pos = (s) => {
         if (s < 0) return null;
@@ -157,7 +165,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     } else if (now >= 12.15 && now < 14.15) { // 마지막 글자가 사라지며 지구본으로
       // 처음 튀어 나가는 방향·거리, 지나는 곳, 도착하는 곳 모두 무작위
       const way = 2 * Math.PI * r(5.5), far = 50 + 110 * r(10);
-      const P = [[x, bottom], [x + Math.cos(way) * far, Math.min(innerHeight - 12, bottom + Math.sin(way) * far)], sp(-1.3 + 2.6 * r(6), -1 + 2 * r(7)), sp(-1.3 + 2.6 * r(8), -0.9 + 1.9 * r(9))];
+      const P = [[x, bottom], [Math.min(innerWidth - 12, x + Math.cos(way) * far), Math.min(innerHeight - 12, bottom + Math.sin(way) * far)], sp(-1.3 + 2.6 * r(6), -1 + 2 * r(7)), sp(-1.3 + 2.6 * r(8), -0.9 + 1.9 * r(9))];
       const start = (v * 2) / (3 * far);
       pos = (s) => { const k = Math.max(0, s - 12.15) / 2; return bez(P, start * k + (1 - start) * k * k); };
       alpha = now < 12.45 ? (now - 12.15) / 0.3 : now > 13.45 ? (14.15 - now) / 0.7 : 1;
@@ -289,13 +297,14 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     if (p0 < 1) dust(p0);
     shine(ms, at);
     g.lineWidth = 1;
-    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); petals(ms); caught(at, spin); }
+    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); petals(ms); }
+    if (!still.matches) caught(); // 별들이 모이는 중에도 문구의 별똥별은 그린다
   }
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   function resize() {
     const d = Math.min(window.devicePixelRatio || 1, 2); // 3배 화면은 2배로만 그려 배터리를 아낀다
-    w = innerWidth; h = innerHeight; dot = w < 720 ? 0.65 : 1; const top = document.querySelector(".top")?.offsetHeight || 0; // 위쪽 메뉴에 가리지 않게
+    w = innerWidth; h = innerHeight; dot = w < 720 ? 0.65 : 1; const top = bar = document.querySelector(".top")?.offsetHeight || 0; // 위쪽 메뉴에 가리지 않게
     cy = (h + top) / 2 + (w < 720 && h > w ? (h - top) * 0.05 : 0); r = Math.min(w, h - top) * 0.45; // 원근까지 지름이 공간의 95%
     // 드림캐처(style.css .dream)가 지구본 안에 들어가도록 지구본의 가운데와 반지름을 알려 준다
     const root = document.documentElement.style;
