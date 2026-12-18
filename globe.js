@@ -314,9 +314,10 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     draw(performance.now());
   }
   let last = 0;
+  const gap = document.querySelector(".hero") ? 32 : 66; // 홈이 아닌 곳은 배경이 흐려 절반만 그려 저사양 PC 부담을 줄인다
   function loop(ms) {
-    // 평소에는 초당 30번만 그리고, 홈의 별 모으기 장면은 매 순간 그린다
-    if (!still.matches && (gather || ms - last >= 32)) { last = ms; draw(ms); }
+    // 평소에는 홈 초당 30번(그 밖 15번)만 그리고, 홈의 별 모으기 장면은 매 순간 그린다
+    if (!still.matches && (gather || ms - last >= gap)) { last = ms; draw(ms); }
     requestAnimationFrame(loop);
   }
   addEventListener("resize", resize);

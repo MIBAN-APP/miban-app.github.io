@@ -234,3 +234,10 @@ footer a:hover { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .slogan { animation: none; background-position: 0 100%, 0 0; } .sp { display: none; } }
 /* 홈 아이콘 높이를 MIBAN APP 대문자 높이에 맞춤 */
 .brand svg, .brand:hover svg { width: 1.08em; height: 1.08em; translate: 0 -.04em; }
+/* 누르는 영역만 넓힘(보이는 모양은 그대로) */
+.top .brand, .top nav a, footer a { position: relative; }
+.top .brand::after, .top nav a::after, footer a::after { content: ""; position: absolute; inset: -10px -6px; }
+.top nav a::after { inset: -8px -6px; }
+@media (max-width: 720px) { .top nav a::after { inset: -8px -2px; } }
+/* 작은 가로 화면: 윗줄 문구가 달 그림에 겹치지 않게 */
+@media (max-width: 600px) and (max-height: 420px) { .hero .label { font-size: .7rem; letter-spacing: 0; } }
