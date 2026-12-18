@@ -131,9 +131,9 @@ body:not(:has(.hero)) .dream { opacity: .3; }
 
 /* 드림캐처 조각마다 따로 움직인다. transform-origin은 각 조각이 매달린 자리(꽃은 꽃의 가운데). */
 .dream [class^="feather"] { animation: swing var(--t) ease-in-out var(--d) infinite alternate; }
-.dream .feather1 { transform-origin: 61.9% 44.8%; --a: 1.8deg; --t: 4.2s; --d: 0s; --z: -24px; }
-.dream .feather2 { transform-origin: 73.6% 35.9%; --a: 1.3deg; --t: 5.6s; --d: -2.1s; --z: -24px; }
-.dream .feather3 { transform-origin: 77.1% 25.6%; --a: 1deg; --t: 6.8s; --d: -4s; --z: -24px; }
+.dream .feather1 { transform-origin: 44.4% 47.5%; --a: 1.8deg; --t: 4.2s; --d: 0s; --z: -24px; }
+.dream .feather2 { transform-origin: 60.9% 45.1%; --a: 1.3deg; --t: 5.6s; --d: -2.1s; --z: -24px; }
+.dream .feather3 { transform-origin: 71.7% 38.2%; --a: 1deg; --t: 6.8s; --d: -4s; --z: -24px; }
 @keyframes swing { from { transform: translateZ(var(--z)) rotate(calc(var(--a) * -1)); } to { transform: translateZ(var(--z)) rotate(var(--a)); } }
 .dream [class^="flower"] { animation: bloom var(--t) ease-in-out var(--d) infinite alternate; }
 .dream .flower1 { transform-origin: 74.8% 40.9%; --a: 7deg; --t: 8s; --d: 0s; }
