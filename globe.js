@@ -261,6 +261,25 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     }
   }
 
+  // 올해 별자리: 2026 말띠 → 페가수스(23), 2027 양띠 → 양자리(12). 다른 해는 강조 없음
+  const yearSign = stars[{ 2026: 23, 2027: 12 }[new Date().getFullYear()]];
+
+  // 선만 초록으로, 밝은 별빛보다 약하게. 넓고 옅은 선을 겹쳐 빛을 낸다(shadowBlur는 저사양에서 느리다)
+  function yearLines(ms, at, q) {
+    if (!yearSign) return;
+    const [s, lines] = yearSign, p = s.map(at), pulse = 0.75 + 0.25 * Math.sin(ms / 1400);
+    g.lineCap = "round";
+    g.strokeStyle = "#6fe39a";
+    for (const [width, alpha] of [[7, 0.014], [3.5, 0.032], [1, 0.3]]) {
+      g.lineWidth = width;
+      for (const l of lines) for (let i = 1; i < l.length; i++) {
+        const a = p[l[i - 1]], b = p[l[i]];
+        g.globalAlpha = alpha * (a[2] + b[2] > 0 ? 1 : 0.3) * pulse * q;
+        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      }
+    }
+    g.lineCap = "butt";
+  }
   function draw(ms) {
     ms += performance.timeOrigin; // 페이지를 옮겨도 별·벚꽃잎이 이어지도록 실제 시각을 기준으로 그린다
     const spin = (ms / 90000) * 2 * Math.PI; // 90초에 한 바퀴
@@ -294,6 +313,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
         g.beginPath(); g.arc(x, y, 1.9 * k * dot, 0, 2 * Math.PI); g.fill();
       }
     }
+    yearLines(ms, at, p0 ** 4);
     if (p0 < 1) dust(p0);
     shine(ms, at);
     g.lineWidth = 1;
@@ -314,9 +334,9 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     draw(performance.now());
   }
   let last = 0;
-  const gap = document.querySelector(".hero") ? 32 : 66; // 홈이 아닌 곳은 배경이 흐려 절반만 그려 저사양 PC 부담을 줄인다
+  const gap = 32; // 초당 30번. 15번이면 지구본과 벚꽃이 끊겨 보인다
   function loop(ms) {
-    // 평소에는 홈 초당 30번(그 밖 15번)만 그리고, 홈의 별 모으기 장면은 매 순간 그린다
+    // 평소에는 초당 30번만 그리고, 홈의 별 모으기 장면은 매 순간 그린다
     if (!still.matches && (gather || ms - last >= gap)) { last = ms; draw(ms); }
     requestAnimationFrame(loop);
   }
