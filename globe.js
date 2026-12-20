@@ -93,6 +93,35 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     }
   }
 
+  // 홈 화면: 지구본 속 꽃잎: 지구본 원 안에서만 떨어지고 가장자리에서 옅어진다. 절반은 드림캐처 뒤, 절반은 앞
+  function innerPetals(ms, c = g, part = 0) {
+    const bloom = Math.min(1, (performance.now() - gathered) / 4000);
+    const s = ms / 1000, count = w < 720 ? 14 : 26, R = r * 0.98;
+    c.fillStyle = "#f3c1d3";
+    for (let i = part; i < count; i += 2) {
+      const a = frac(i * 0.618), b = frac(i * 0.381 + 0.17), size = (4 + 4 * b) * (part ? 1.15 : 0.8);
+      const p = frac(a + s / (14 + 10 * b));
+      const y = cy - R + p * 2 * R;
+      const half = Math.sqrt(Math.max(0, R * R - (y - cy) ** 2)); // 그 높이에서 구슬의 반폭
+      const x = w / 2 + (frac(b * 7.3 + i / count) * 2 - 1) * half * 0.9 + Math.sin(s * (0.6 + a) + i) * 18;
+      const edge = 1 - Math.hypot(x - w / 2, y - cy) / R;
+      if (edge <= 0) continue;
+      c.save();
+      c.globalAlpha = (part ? 0.45 + 0.3 * a : 0.2 + 0.2 * a) * bloom * Math.min(1, edge * 6);
+      c.translate(x, y);
+      c.rotate(s * (0.3 + b) + i);
+      c.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(s * (0.8 + a) + i)));
+      c.beginPath();
+      c.moveTo(0, size);
+      c.bezierCurveTo(-size, size * 0.2, -size * 0.8, -size, -size * 0.2, -size * 0.8);
+      c.lineTo(0, -size * 0.5);
+      c.lineTo(size * 0.2, -size * 0.8);
+      c.bezierCurveTo(size * 0.8, -size, size, size * 0.2, 0, size);
+      c.fill();
+      c.restore();
+    }
+  }
+
   // 지구본 표면을 따라 흐르는 별똥별: 2줄기가 서로 다른 박자로, 자리와 방향은 매번 무작위
   const random = (v) => frac(Math.sin(v * 12.9898) * 43758.5453);
   const STREAMS = [[3.7, 0], [5.9, 2.4]]; // [주기(초), 시차(초)]
@@ -237,17 +266,21 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
 
   // 등장 장면: 펼쳐진 나선 은하가 돌면서 지구본 자리로 모인다. window.gatherStars를 부를 때만 쓴다.
   let gather = null, gathered = -Infinity; // { start, duration }, 다 모인 시각
-  window.gatherStars = (delay, duration) => { gather = { start: performance.now() + delay, duration }; };
+  let boost = null; // 모인 뒤에도 빠른 회전이 서서히 풀리게: 은하 소용돌이에서 평소 자전으로 끊김 없이 넘어간다
+  window.gatherStars = (delay, duration) => { const start = performance.now() + delay; gather = { start, duration }; boost = { start, duration: duration + 3600 }; };
+  // 덧도는 각도(라디안): 2.6에서 0으로. 끝에서 속도 차이가 0이라 평소 자전과 매끄럽게 이어진다
+  const extraSpin = () => boost ? 2.6 * (1 - Math.min(1, Math.max(0, (performance.now() - boost.start) / boost.duration))) ** 3 : 0;
   const progress = () => {
     if (!gather) return 1;
     const t = Math.min(1, Math.max(0, (performance.now() - gather.start) / gather.duration));
     if (t === 1) { gather = null; gathered = performance.now(); }
-    return t * t * (3 - 2 * t);
+    return 1 - (1 - t) ** 3; // 빨리 모여들고 끝은 부드럽게
   };
   // 번호(seed)마다 정해지는 은하 속 자리: 나선팔 3개를 비스듬히 눕힌 모양
-  function galaxy(seed, p) {
+  let swirl = 0; // 지금 지구본 자전 각도. 은하도 같은 각도로 돌아 속도가 늘 똑같다
+  function galaxy(seed) {
     const a = random(seed), b = random(seed + 0.37), far = 0.08 + 0.92 * Math.pow(a, 0.7);
-    const turn = Math.floor(b * 3) * (2 * Math.PI / 3) + far * 4.2 + (random(seed + 0.71) - 0.5) * 0.7 + p * 2.4;
+    const turn = Math.floor(b * 3) * (2 * Math.PI / 3) + far * 4.2 + (random(seed + 0.71) - 0.5) * 0.7 + swirl;
     const x = Math.cos(turn) * far * Math.max(w, h) * 0.58, y = Math.sin(turn) * far * Math.max(w, h) * 0.2;
     return [w / 2 + x * 0.94 + y * 0.34, cy - x * 0.34 + y * 0.94];
   }
@@ -255,7 +288,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     g.fillStyle = "#f0dca6";
     const count = w < 720 ? 220 : 500;
     for (let i = 0; i < count; i++) {
-      const [x, y] = galaxy(i + 1000, p);
+      const [x, y] = galaxy(i + 1000);
       g.globalAlpha = (1 - p) * (0.25 + 0.6 * random(i));
       g.fillRect(x, y, 1.6, 1.6);
     }
@@ -270,7 +303,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     const [s, lines] = yearSign, p = s.map(at), pulse = 0.75 + 0.25 * Math.sin(ms / 1400);
     g.lineCap = "round";
     g.strokeStyle = "#6fe39a";
-    for (const [width, alpha] of [[7, 0.014], [3.5, 0.032], [1, 0.3]]) {
+    for (const [width, alpha] of [[7, 0.022], [3.5, 0.045]]) {
       g.lineWidth = width;
       for (const l of lines) for (let i = 1; i < l.length; i++) {
         const a = p[l[i - 1]], b = p[l[i]];
@@ -281,16 +314,50 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     }
     g.lineCap = "butt";
   }
+  // 홈 화면 지구본 앞면: 드림캐처 위를 지나가는 그림판. 뒤쪽 별 < 드림캐처 < 앞쪽 별 순서로 겹쳐 "속에 있는" 느낌을 낸다
+  const home = !!document.querySelector(".hero"); // 지구본 속 느낌은 홈에서만. 다른 화면은 글을 읽는 곳이라 그대로
+  const over = document.createElement("canvas");
+  over.setAttribute("aria-hidden", "true");
+  over.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none";
+  window.frontCanvas = over;
+  const og = over.getContext("2d");
+  function sphere(at, ms) {
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    if (over.width !== canvas.width || over.height !== canvas.height) { over.width = canvas.width; over.height = canvas.height; }
+    og.setTransform(d, 0, 0, d, 0, 0);
+    og.clearRect(0, 0, w, h);
+    over.style.opacity = Math.min(1, (performance.now() - gathered) / 2500); // 별이 모인 뒤 서서히 나타난다
+        // 앞쪽 절반의 별자리: 앞으로 올수록 진하게
+    for (const [s, lines] of stars) {
+      const p = s.map(at), near = (z) => Math.min(1, Math.max(0, z * 2));
+      og.lineWidth = 1; og.strokeStyle = yearSign && s === yearSign[0] ? "#6fe39a" : "#d9bd7a"; // 올해 별자리는 앞에서도 초록
+      for (const l of lines) for (let i = 1; i < l.length; i++) {
+        const a = p[l[i - 1]], b = p[l[i]];
+        og.globalAlpha = 0.07 * near((a[2] + b[2]) / 2);
+        og.beginPath(); og.moveTo(a[0], a[1]); og.lineTo(b[0], b[1]); og.stroke();
+      }
+      for (const [x, y, z, k] of p) {
+        if (z <= 0) continue;
+        const size = 10 * k * dot;
+        og.globalAlpha = near(z) * 0.12; og.drawImage(halo, x - size / 2, y - size / 2, size, size);
+        og.globalAlpha = near(z) * 0.3; og.fillStyle = "#f0dca6"; og.beginPath(); og.arc(x, y, 1.3 * k * dot, 0, 2 * Math.PI); og.fill();
+      }
+    }
+    if (!still.matches) innerPetals(ms, og, 1);
+    og.globalAlpha = 1;
+  }
+
   function draw(ms) {
     ms += performance.timeOrigin; // 페이지를 옮겨도 별·벚꽃잎이 이어지도록 실제 시각을 기준으로 그린다
-    const spin = (ms / 90000) * 2 * Math.PI; // 90초에 한 바퀴
+    const spin = extraSpin() - (ms / 90000) * 2 * Math.PI; // 90초에 한 바퀴. 실제 남쪽 하늘처럼 앞쪽 별이 왼쪽에서 오른쪽으로
+    swirl = spin;
     const p0 = progress();
     const at = ([lon, lat]) => {
       const [x, y, z] = place(lon, lat, spin, TILT);
       const s = 3.2 / (3.2 - z); // 원근: 앞쪽은 크게
       const px = w / 2 + x * r * s, py = cy - y * r * s;
       if (p0 === 1) return [px, py, z, s];
-      const [gx, gy] = galaxy(lon * 57.3 + lat * 113.1, p0);
+      const [gx, gy] = galaxy(lon * 57.3 + lat * 113.1);
       return [gx + (px - gx) * p0, gy + (py - gy) * p0, z, s];
     };
     // 뒤쪽 면은 흐리게, 앞쪽 면은 진하게
@@ -303,7 +370,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     g.lineWidth = 1;
     for (const [s, lines] of stars) {
       const p = s.map(at);
-      for (const l of lines) for (let i = 1; i < l.length; i++) segment(p[l[i - 1]], p[l[i]], "#d9bd7a", 0.03 * p0 ** 4, 0.12 * p0 ** 4);
+      for (const l of lines) for (let i = 1; i < l.length; i++) segment(p[l[i - 1]], p[l[i]], yearSign && s === yearSign[0] ? "#6fe39a" : "#d9bd7a", 0.03 * p0 ** 4, 0.12 * p0 ** 4);
       g.fillStyle = "#f0dca6";
       for (const [x, y, z, k] of p) {
         // 별마다 다른 박자로 천천히 밝아졌다 어두워진다
@@ -315,10 +382,11 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
       }
     }
     yearLines(ms, at, p0 ** 4);
+    if (home && p0 === 1) sphere(at, ms);
     if (p0 < 1) dust(p0);
     shine(ms, at);
     g.lineWidth = 1;
-    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); petals(ms); }
+    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); (home ? innerPetals : petals)(ms); }
     if (!still.matches) caught(); // 별들이 모이는 중에도 문구의 별똥별은 그린다
   }
 
@@ -337,8 +405,8 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   let last = 0;
   const gap = 32; // 초당 30번. 15번이면 지구본과 벚꽃이 끊겨 보인다
   function loop(ms) {
-    // 평소에는 초당 30번만 그리고, 홈의 별 모으기 장면은 매 순간 그린다
-    if (!still.matches && (gather || ms - last >= gap)) { last = ms; draw(ms); }
+    // 평소에는 초당 30번만 그린다. 홈의 별 모으기와 그 뒤 빠른 회전이 잦아들 때까지는 매 순간 (도중에 30번으로 줄면 끊겨 보인다)
+    if (!still.matches && (gather || extraSpin() > 0.02 || ms - last >= gap)) { last = ms; draw(ms); }
     requestAnimationFrame(loop);
   }
   addEventListener("resize", resize);
@@ -361,4 +429,5 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   }
   scene.append(turn);
   document.body.prepend(scene);
+  if (document.querySelector(".hero")) scene.after(window.frontCanvas);
 })();

@@ -164,3 +164,6 @@ body:not(:has(.hero)) .dream { opacity: .3; }
 
 /* 웹 도구(MIBAN TOOL) 안내에서는 Windows 전용 문구를 숨긴다 */
 #help:has(#tool:target) > .small { display: none; }
+/* 홈: 드림캐쳐를 조금 작게 해 지구본 안에 여유를 둔다 (진하기는 그대로) */
+body:has(.hero) .dream { --h: calc(var(--gr, 30vmin) * 1.42); }
+@media (max-width: 720px) { body:has(.hero) .dream { --h: calc(var(--gr, 40vmin) * 1.7); } }
