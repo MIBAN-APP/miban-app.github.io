@@ -274,7 +274,8 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
       g.lineWidth = width;
       for (const l of lines) for (let i = 1; i < l.length; i++) {
         const a = p[l[i - 1]], b = p[l[i]];
-        g.globalAlpha = alpha * (a[2] + b[2] > 0 ? 1 : 0.3) * pulse * q;
+        const front = Math.min(1, Math.max(0, (a[2] + b[2]) / 2 + 0.5)); // 앞뒤 경계에서 켜지고 꺼지지 않게 서서히
+        g.globalAlpha = alpha * (0.3 + 0.7 * front) * pulse * q;
         g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
       }
     }
@@ -295,7 +296,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     // 뒤쪽 면은 흐리게, 앞쪽 면은 진하게
     const segment = (a, b, color, back, front) => {
       g.strokeStyle = color;
-      g.globalAlpha = a[2] + b[2] > 0 ? front : back;
+      g.globalAlpha = back + (front - back) * Math.min(1, Math.max(0, (a[2] + b[2]) / 2 + 0.5)); // 앞뒤 경계에서 서서히
       g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
     };
     g.clearRect(0, 0, w, h);
