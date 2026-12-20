@@ -19,21 +19,24 @@
     // 안 보이는 상태에서 시작해, 나타나는 동안 곧바로 지구본으로 모인다
     window.gatherStars?.(200 * SPEED, 2800 * SPEED);
     go(q("canvas"), [hidden, {}], 200, 2200, { easing: "ease-in" });
-    // 4) 초승달·원·점선: 서서히 나타남
-    go(q(".dream .ring"), [hidden, {}], 200, 1800, { easing: "ease-in-out" });
-    // 5) 감긴 리본 → 늘어진 리본
-    go(q(".dream .deco"), [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], 1300, 900, { easing: "ease-in-out" });
-    go(q(".dream .tail"), [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)" }], 1900, 900, { easing: "ease-in-out" });
-    // 6) 깃털: 내려와 흔들리다 멈춤
-    [1, 2, 3].forEach((n, i) => go(q(".dream .feather" + n),
-      [{ opacity: 0, translate: "0 -28px", rotate: "12deg" }, { opacity: 0.65, translate: "0 0", rotate: "-5deg", offset: 0.5 }, { rotate: "2.5deg", offset: 0.75 }, { rotate: "0deg" }],
-      2000 + i * 180, 1400, { easing: "ease-in-out" }));
-    // 7) 벚꽃: 제자리에서 은은하게 핌
-    [1, 2, 3].forEach((n, i) => go(q(".dream .flower" + n), [{ opacity: 0, scale: "0.92" }, {}], 2100 + i * 350, 1800, { easing: "ease-in-out" }));
-    // 8) 구름, 빛, 바닥
-    go(q(".dream .cloud"), [{ opacity: 0, translate: "-60px 0" }, {}], 1700, 1400);
+    // 드림캐처 전체가 은은하게 스며든다 (조각별 움직임은 그 안에서)
+    go(q(".dream"), [hidden, {}], 200, 3800, { easing: "ease-in-out" });
+    // 4) 원·점선이 먼저, 이어서 초승달
+    go(q(".dream .ring"), [hidden, {}], 200, 1200, { easing: "ease-in-out" });
+    go(q(".dream .crescent"), [hidden, {}], 1200, 1100, { easing: "ease-in-out" });
+    // 5) 감긴 리본 → 늘어진 리본: 그림이 있는 범위만 벗겨서, 달에서 끝까지 끊김 없이 이어 그린다
+    go(q(".dream .deco"), [{ clipPath: "inset(0 80% 0 0)" }, { clipPath: "inset(0 32% 0 0)" }], 2000, 900, { easing: "cubic-bezier(.4,0,1,1)" });
+    go(q(".dream .tail"), [{ clipPath: "inset(0 0 62.5% 0)" }, { clipPath: "inset(0 0 1.8% 0)" }], 2900, 1000, { easing: "cubic-bezier(0,0,.4,1)" });
+    // 6) 깃털: 하나씩 시작해 리본과 같은 때(3900)에 끝나게, 리본처럼 위에서 아래로 그려진다. [위, 아래]는 그림이 있는 높이(%)
+    [[41, 99.6], [41.8, 99.5], [41, 95]].forEach(([top, bottom], i) => go(q(".dream .feather" + (i + 1)),
+      [{ clipPath: `inset(0 0 ${100 - top}% 0)` }, { clipPath: `inset(0 0 ${99.5 - bottom}% 0)` }],
+      1900 + i * 550, 3900 - (1900 + i * 550), { easing: "ease-in-out" }));
+    // 7) 벚꽃: 리본·깃털이 다 그려진(3900) 뒤 마지막으로, 제자리에서 은은하게 핌
+    [1, 2, 3].forEach((n, i) => go(q(".dream .flower" + n), [{ opacity: 0, scale: "0.92" }, {}], 4500 + i * 300, 1500, { easing: "ease-in-out" }));
+    // 8) 구름도 마지막에. 빛, 바닥
+    go(q(".dream .cloud"), [{ opacity: 0, translate: "-60px 0" }, {}], 3900, 1400);
     go(q(".dream .light"), [hidden, {}], 2900, 700);
-    go(q(".dream .cloud2"), [{ opacity: 0, translate: "60px 0" }, {}], 2000, 1400);
+    go(q(".dream .cloud2"), [{ opacity: 0, translate: "60px 0" }, {}], 4200, 1400);
     go(q("footer"), [hidden, {}], 2400, 700);
   }
   play();

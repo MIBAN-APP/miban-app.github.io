@@ -93,7 +93,9 @@ footer { padding: 24px; text-align: center; color: var(--dim); font: .82rem var(
   left: var(--gx, 50%); top: var(--gy, 55%); transform: translate(-50%, -50%); perspective: 900px; }
 .dream > div { position: absolute; inset: 0; transform-style: preserve-3d; }
 .dream img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .65; }
-.dream .ring { transform: translateZ(-30px); }
+.dream .ring { transform: translateZ(-31px); }
+.dream .crescent { transform: translateZ(-30px); } /* 늘어진 리본(-30.5px)은 원 앞, 달과 감긴 리본 뒤 */
+.dream img.feather2 { height: calc(100% * 524 / 484); } /* 가운데 깃털만 끈이 길어 그림틀이 아래로 더 길다 */
 .dream .light { transform: translateZ(-29px); opacity: 1; }
 /* 리본은 달에 감겨 있으므로 달(.ring)과 같은 깊이에 고정해야 어긋나지 않는다 */
 .dream .deco { transform: translateZ(-29px); }
@@ -131,17 +133,17 @@ body:not(:has(.hero)) .dream { opacity: .3; }
 
 /* 드림캐처 조각마다 따로 움직인다. transform-origin은 각 조각이 매달린 자리(꽃은 꽃의 가운데). */
 .dream [class^="feather"] { animation: swing var(--t) ease-in-out var(--d) infinite alternate; }
-.dream .feather1 { transform-origin: 44.4% 47.5%; --a: 1.8deg; --t: 4.2s; --d: 0s; --z: -24px; }
-.dream .feather2 { transform-origin: 60.9% 45.1%; --a: 1.3deg; --t: 5.6s; --d: -2.1s; --z: -24px; }
-.dream .feather3 { transform-origin: 71.7% 38.2%; --a: 1deg; --t: 6.8s; --d: -4s; --z: -24px; }
+.dream .feather1 { transform-origin: 30% 41.2%; --a: 1.8deg; --t: 4.2s; --d: 0s; --z: -24px; }
+.dream .feather2 { transform-origin: 47.3% 42.2%; --a: 1.3deg; --t: 5.6s; --d: -2.1s; --z: -24px; }
+.dream .feather3 { transform-origin: 64.7% 41.2%; --a: 1deg; --t: 6.8s; --d: -4s; --z: -24px; }
 @keyframes swing { from { transform: translateZ(var(--z)) rotate(calc(var(--a) * -1)); } to { transform: translateZ(var(--z)) rotate(var(--a)); } }
 .dream [class^="flower"] { animation: bloom var(--t) ease-in-out var(--d) infinite alternate; }
 .dream .flower1 { transform-origin: 74.8% 40.9%; --a: 7deg; --t: 8s; --d: 0s; }
 .dream .flower2 { transform-origin: 8.7% 35.1%; --a: -10deg; --t: 6.2s; --d: -3s; }
 .dream .flower3 { transform-origin: 56.9% 43.8%; --a: 14deg; --t: 4.8s; --d: -1.5s; }
 @keyframes bloom { from { transform: translateZ(40px) rotate(calc(var(--a) * -1)) scale(.97); } to { transform: translateZ(40px) rotate(var(--a)) scale(1.03); } }
-.dream .tail { transform-origin: 73.4% 40.9%; animation: tail-wave 5s ease-in-out infinite alternate; }
-@keyframes tail-wave { from { transform: translateZ(-27px) rotate(-2deg) skewX(-2.5deg); } 50% { transform: translateZ(-27px) rotate(.4deg) skewX(1deg); } to { transform: translateZ(-27px) rotate(2.4deg) skewX(2.5deg); } }
+.dream .tail { transform-origin: 67.6% 39.3%; animation: tail-wave 5s ease-in-out infinite alternate; }
+@keyframes tail-wave { from { transform: translateZ(-30.5px) rotate(-2deg) skewX(-2.5deg); } 50% { transform: translateZ(-30.5px) rotate(.4deg) skewX(1deg); } to { transform: translateZ(-30.5px) rotate(2.4deg) skewX(2.5deg); } }
 .faq ol { margin: 0; padding: 0 18px 16px 38px; color: var(--dim); }
 .faq li + li { margin-top: 6px; }
 .faq p + ol { padding-top: 0; }
@@ -165,5 +167,5 @@ body:not(:has(.hero)) .dream { opacity: .3; }
 /* 웹 도구(MIBAN TOOL) 안내에서는 Windows 전용 문구를 숨긴다 */
 #help:has(#tool:target) > .small { display: none; }
 /* 홈: 드림캐쳐를 조금 작게 해 지구본 안에 여유를 둔다 (진하기는 그대로) */
-body:has(.hero) .dream { --h: calc(var(--gr, 30vmin) * 1.42); }
-@media (max-width: 720px) { body:has(.hero) .dream { --h: calc(var(--gr, 40vmin) * 1.7); } }
+body:has(.hero) .dream { --h: calc(var(--gr, 30vmin) * 1.31); }
+@media (max-width: 720px) { body:has(.hero) .dream { --h: calc(var(--gr, 40vmin) * 1.57); } }

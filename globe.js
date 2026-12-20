@@ -69,16 +69,17 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   // 흩날리는 벚꽃잎: 자리·속도는 번호로 정해 매번 같은 흐름
   const frac = (v) => v - Math.floor(v);
   function petals(ms) {
-    const bloom = Math.min(1, (performance.now() - gathered) / 4000); // 홈 등장 직후에는 4초에 걸쳐 스며든다
+    const since = (performance.now() - gathered) / 1000; // 홈 등장 뒤 지난 초. 등장이 없는 화면은 무한대
     const s = ms / 1000, count = w < 720 ? 9 : 18;
     g.fillStyle = "#f3c1d3";
     for (let i = 0; i < count; i++) {
       const a = frac(i * 0.618), b = frac(i * 0.381 + 0.17), size = 5 + 5 * b;
       const p = frac(a + s / (14 + 10 * b)); // 14~24초에 화면을 한 번 지남
+      if (p * (14 + 10 * b) > since) continue; // 다 모인 뒤 위에서 새로 떨어지는 꽃잎부터: 한꺼번에 나타나지 않고 한 장씩
       const x = frac(b * 7.3 + i / count) * (w + 200) - 60 - p * 140 + Math.sin(s * (0.6 + a) + i) * 28;
       const y = p * (h + 40) - 20;
       g.save();
-      g.globalAlpha = (0.3 + 0.3 * a) * bloom;
+      g.globalAlpha = (0.3 + 0.3 * a);
       g.translate(x, y);
       g.rotate(s * (0.3 + b) + i);
       g.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(s * (0.8 + a) + i))); // 뒤집히며 떨어지는 느낌
@@ -90,35 +91,6 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
       g.bezierCurveTo(size * 0.8, -size, size, size * 0.2, 0, size);
       g.fill();
       g.restore();
-    }
-  }
-
-  // 홈 화면: 지구본 속 꽃잎: 지구본 원 안에서만 떨어지고 가장자리에서 옅어진다. 절반은 드림캐처 뒤, 절반은 앞
-  function innerPetals(ms, c = g, part = 0) {
-    const bloom = Math.min(1, (performance.now() - gathered) / 4000);
-    const s = ms / 1000, count = w < 720 ? 14 : 26, R = r * 0.98;
-    c.fillStyle = "#f3c1d3";
-    for (let i = part; i < count; i += 2) {
-      const a = frac(i * 0.618), b = frac(i * 0.381 + 0.17), size = (4 + 4 * b) * (part ? 1.15 : 0.8);
-      const p = frac(a + s / (14 + 10 * b));
-      const y = cy - R + p * 2 * R;
-      const half = Math.sqrt(Math.max(0, R * R - (y - cy) ** 2)); // 그 높이에서 구슬의 반폭
-      const x = w / 2 + (frac(b * 7.3 + i / count) * 2 - 1) * half * 0.9 + Math.sin(s * (0.6 + a) + i) * 18;
-      const edge = 1 - Math.hypot(x - w / 2, y - cy) / R;
-      if (edge <= 0) continue;
-      c.save();
-      c.globalAlpha = (part ? 0.45 + 0.3 * a : 0.2 + 0.2 * a) * bloom * Math.min(1, edge * 6);
-      c.translate(x, y);
-      c.rotate(s * (0.3 + b) + i);
-      c.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(s * (0.8 + a) + i)));
-      c.beginPath();
-      c.moveTo(0, size);
-      c.bezierCurveTo(-size, size * 0.2, -size * 0.8, -size, -size * 0.2, -size * 0.8);
-      c.lineTo(0, -size * 0.5);
-      c.lineTo(size * 0.2, -size * 0.8);
-      c.bezierCurveTo(size * 0.8, -size, size, size * 0.2, 0, size);
-      c.fill();
-      c.restore();
     }
   }
 
@@ -321,7 +293,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   over.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none";
   window.frontCanvas = over;
   const og = over.getContext("2d");
-  function sphere(at, ms) {
+  function sphere(at) {
     const d = Math.min(window.devicePixelRatio || 1, 2);
     if (over.width !== canvas.width || over.height !== canvas.height) { over.width = canvas.width; over.height = canvas.height; }
     og.setTransform(d, 0, 0, d, 0, 0);
@@ -343,7 +315,6 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
         og.globalAlpha = near(z) * 0.3; og.fillStyle = "#f0dca6"; og.beginPath(); og.arc(x, y, 1.3 * k * dot, 0, 2 * Math.PI); og.fill();
       }
     }
-    if (!still.matches) innerPetals(ms, og, 1);
     og.globalAlpha = 1;
   }
 
@@ -368,9 +339,11 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
     };
     g.clearRect(0, 0, w, h);
     g.lineWidth = 1;
+    // 선은 별이 다 자리 잡은 뒤에 서서히. 모이는 중에 그리면 늘어진 선이 잔상처럼 따라 돈다
+    const drawn = p0 < 1 ? 0 : Math.min(1, (performance.now() - gathered) / 2000);
     for (const [s, lines] of stars) {
       const p = s.map(at);
-      for (const l of lines) for (let i = 1; i < l.length; i++) segment(p[l[i - 1]], p[l[i]], yearSign && s === yearSign[0] ? "#6fe39a" : "#d9bd7a", 0.03 * p0 ** 4, 0.12 * p0 ** 4);
+      for (const l of lines) for (let i = 1; i < l.length; i++) segment(p[l[i - 1]], p[l[i]], yearSign && s === yearSign[0] ? "#6fe39a" : "#d9bd7a", 0.03 * drawn, 0.12 * drawn);
       g.fillStyle = "#f0dca6";
       for (const [x, y, z, k] of p) {
         // 별마다 다른 박자로 천천히 밝아졌다 어두워진다
@@ -381,12 +354,13 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
         g.beginPath(); g.arc(x, y, 1.9 * k * dot, 0, 2 * Math.PI); g.fill();
       }
     }
-    yearLines(ms, at, p0 ** 4);
-    if (home && p0 === 1) sphere(at, ms);
+    yearLines(ms, at, drawn);
+    if (home && p0 === 1) sphere(at);
+    else { og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, over.width, over.height); } // 모이는 동안 앞판에 옛 그림이 남으면 잔상이 된다
     if (p0 < 1) dust(p0);
     shine(ms, at);
     g.lineWidth = 1;
-    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); (home ? innerPetals : petals)(ms); }
+    if (!still.matches && p0 === 1) { STREAMS.forEach((stream, k) => meteor(ms, spin, at, stream, k)); petals(ms); }
     if (!still.matches) caught(); // 별들이 모이는 중에도 문구의 별똥별은 그린다
   }
 
@@ -420,7 +394,7 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   scene.className = "dream";
   scene.setAttribute("aria-hidden", "true");
   const turn = document.createElement("div");
-  for (const name of ["ring", "light", "feather1", "feather2", "feather3", "tail", "deco", "flower1", "flower2", "flower3", "cloud", "cloud2"]) {
+  for (const name of ["ring", "crescent", "light", "feather1", "feather2", "feather3", "tail", "deco", "flower1", "flower2", "flower3", "cloud", "cloud2"]) {
     const img = document.createElement("img");
     img.src = "/assets/moon-" + name + ".svg";
     img.alt = "";
@@ -429,5 +403,5 @@ console.assert(SKY.length === 24 && SKY.every(([s, l]) => s.every(([ra, dec]) =>
   }
   scene.append(turn);
   document.body.prepend(scene);
-  if (document.querySelector(".hero")) scene.after(window.frontCanvas);
+  if (document.querySelector(".hero")) scene.nextElementSibling.after(window.frontCanvas); // 본판 뒤에 둔다: intro.js 는 첫 canvas(본판)를 서서히 나타낸다
 })();
