@@ -14,7 +14,7 @@
     "platform": "Windows 전용 · 11 권장",
     "note": "설치 코드는 디스코드로 문의",
     "video": "assets/miban-view-intro.mp4",
-    "videoPoster": "assets/miban-view-intro.webp",
+    "videoPoster": "assets/miban-view-intro.jpg",
     "screenshots": [
       "assets/miban-view-calendar.webp",
       "assets/miban-view-memo-todo.webp",
@@ -35,7 +35,7 @@
     "platform": "Windows 전용 · 11 권장",
     "note": "원하는 스킨을 넣어 제작. 디스코드로 문의",
     "video": "assets/blockmate-intro.mp4",
-    "videoPoster": "assets/blockmate-intro.webp",
+    "videoPoster": "assets/blockmate-intro.jpg",
     "screenshots": [
       "assets/blockmate-character.webp",
       "assets/blockmate-hands.webp",
@@ -56,6 +56,8 @@
     ],
     "platform": "웹 브라우저 · PC와 휴대폰",
     "note": "설치 없이 웹에서 바로 제작",
+    "video": "assets/miban-tool-intro.mp4",
+    "videoPoster": "assets/miban-tool-intro.jpg",
     "screenshots": [
       "assets/miban-tool-profile.webp",
       "assets/miban-tool-balloon.webp",
