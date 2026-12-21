@@ -248,3 +248,5 @@ footer a:hover { color: var(--gold); }
 #app-detail .app h1 { font-size: 19px; }
 .video-box h2, #help h2 { font-size: 16px; }
 @media (min-width: 721px) { #apps .app.card h3, .cards .app.card h3 { font-size: 17px; } }
+.doc p, .doc li, .doc a { font-size: 14px; }
+.doc h2 { margin: 24px 0 8px; font-size: 16px; font-weight: 400; color: var(--cyan); }
