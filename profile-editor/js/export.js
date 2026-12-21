@@ -8,19 +8,45 @@
 
   function makeEncoder(size, { colors, transparent }) {
     const enc = GIFEncoder();
-    const format = transparent ? 'rgba4444' : 'rgb565';
+    if (!transparent) {
+      return {
+        add(rgba, delay) {
+          const palette = quantize(rgba, colors, { format: 'rgb565', oneBitAlpha: false });
+          enc.writeFrame(applyPalette(rgba, palette, 'rgb565'), size, size, { palette, delay, dispose: -1 });
+        },
+        soFar: () => enc.bytesView().length,
+        finish() { enc.finish(); return enc.bytes(); },
+      };
+    }
+    // 투명 모드: 앞 장과 같은 픽셀은 "투명 번호"로 비워 두고 바뀐 픽셀만 저장한다(델타).
+    // 투명 번호는 항상 팔레트 맨 끝에 따로 잡는다(검정과 섞여 투명이 사라지는 일 방지).
+    // 앞 장에서 보이던 픽셀이 투명해지면 지울 수 없으므로 그 장은 통째로 저장하고, 앞 장을 "다음 장 전에 지우기"(dispose 2)로 쓴다.
+    // 그래서 한 장씩 늦게 쓴다(다음 장을 봐야 앞 장의 지우기 여부를 안다).
+    let prev = null, pending = null;
+    const flush = (dispose) => { if (pending) { pending.o.dispose = dispose; enc.writeFrame(pending.index, size, size, pending.o); pending = null; } };
     return {
       add(rgba, delay) {
-        const palette = quantize(rgba, colors, { format, oneBitAlpha: transparent });
-        const o = { palette, delay, dispose: transparent ? 2 : -1 };
-        if (transparent) {
-          const t = palette.findIndex(c => c[3] === 0);
-          if (t >= 0) { o.transparent = true; o.transparentIndex = t; }
+        const n = rgba.length / 4, changed = new Uint8Array(n);
+        let erase = false, m = 0;
+        for (let i = 0, p = 0; i < n; i++, p += 4) {
+          if (rgba[p + 3] < 128) { if (prev && prev[p + 3] >= 128) erase = true; continue; }
+          if (!prev || prev[p + 3] < 128 || prev[p] !== rgba[p] || prev[p + 1] !== rgba[p + 1] || prev[p + 2] !== rgba[p + 2]) { changed[i] = 1; m++; }
         }
-        enc.writeFrame(applyPalette(rgba, palette, format), size, size, o);
+        if (erase) { m = 0; for (let i = 0, p = 0; i < n; i++, p += 4) if (rgba[p + 3] >= 128) { changed[i] = 1; m++; } else changed[i] = 0; }
+        // 바뀐(저장할) 픽셀만 모아서 색을 고른다. 색은 rgba4444 로 빠르게 고르고, 붙일 때만 rgb565 로 촘촘히 (매끈한 곳의 얼룩이 줄어든다)
+        const sub = new Uint8Array(m * 4);
+        for (let i = 0, k = 0; i < n; i++) if (changed[i]) { sub.set(rgba.subarray(i * 4, i * 4 + 3), k * 4); sub[k * 4 + 3] = 255; k++; }
+        let palette = m ? quantize(sub, Math.max(2, colors - 1), { format: 'rgba4444', oneBitAlpha: true }) : [[0, 0, 0, 255]];
+        const sIdx = m ? applyPalette(sub, palette, 'rgb565') : new Uint8Array(0);
+        const t = palette.length, index = new Uint8Array(n).fill(t);
+        for (let i = 0, k = 0; i < n; i++) if (changed[i]) index[i] = sIdx[k++];
+        palette = palette.concat([[0, 0, 0, 0]]);
+        flush(erase ? 2 : 1);
+        pending = { index, o: { palette, delay, transparent: true, transparentIndex: t } };
+        prev = rgba;
       },
       soFar: () => enc.bytesView().length,
-      finish() { enc.finish(); return enc.bytes(); },
+      finish() { flush(2); enc.finish(); return enc.bytes(); },
     };
   }
 
